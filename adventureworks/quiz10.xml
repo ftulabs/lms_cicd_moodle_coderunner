@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+
+  <question type="coderunner">
+    <name><text>Q10-01: Count Products by Color</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Count the number of products for each Color (exclude NULL). Show Color and ProductCount. Order by ProductCount descending. Limit 5.
+TIẾNG VIỆT: Đếm số sản phẩm theo từng Color (loại bỏ NULL). Hiển thị Color và ProductCount. Sắp xếp theo ProductCount giảm dần. Giới hạn 5.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, Color, StandardCost, ListPrice, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Color, COUNT(*) AS ProductCount FROM SalesLT_Product WHERE Color IS NOT NULL GROUP BY Color ORDER BY ProductCount DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Color   ProductCount
+------  ------------
+Black   89          
+Red     38          
+Yellow  36          
+Silver  36          
+Blue    26          </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q10-02: Average Price by Category</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: JOIN SalesLT_Product and SalesLT_ProductCategory. For each category, show CategoryName, ProductCount, and AvgPrice (average of ListPrice). Order by AvgPrice descending. Limit 5.
+TIẾNG VIỆT: JOIN bảng SalesLT_Product và SalesLT_ProductCategory. Với mỗi danh mục, hiển thị CategoryName, ProductCount và AvgPrice (trung bình ListPrice). Sắp xếp theo AvgPrice giảm dần. Giới hạn 5.
+-------------------------
+RELEVANT TABLES / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ListPrice, ProductCategoryID FK, ...)
+SalesLT_ProductCategory (ProductCategoryID PK, Name, ...)
+Join: Product.ProductCategoryID = ProductCategory.ProductCategoryID</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT c.Name AS CategoryName, COUNT(p.ProductID) AS ProductCount, AVG(p.ListPrice) AS AvgPrice FROM SalesLT_Product p JOIN SalesLT_ProductCategory c ON p.ProductCategoryID = c.ProductCategoryID GROUP BY c.Name ORDER BY AvgPrice DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>CategoryName     ProductCount  AvgPrice         
+---------------  ------------  -----------------
+Mountain Bikes   32            1683.365         
+Road Bikes       43            1597.45          
+Touring Bikes    22            1425.248181818182
+Road Frames      33            780.0436363636364
+Mountain Frames  28            678.2535714285714</text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q10-03: Total Spent by Customer</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: From SalesLT_SalesOrderHeader, group by CustomerID. Show CustomerID, OrderCount, and TotalSpent (SUM of TotalDue). Order by TotalSpent descending. Limit 5.
+TIẾNG VIỆT: Từ SalesLT_SalesOrderHeader, nhóm theo CustomerID. Hiển thị CustomerID, OrderCount và TotalSpent (SUM của TotalDue). Sắp xếp theo TotalSpent giảm dần. Giới hạn 5.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_SalesOrderHeader (SalesOrderID PK, CustomerID FK, OrderDate, TotalDue, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT CustomerID, COUNT(*) AS OrderCount, SUM(TotalDue) AS TotalSpent FROM SalesLT_SalesOrderHeader GROUP BY CustomerID ORDER BY TotalSpent DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>CustomerID  OrderCount  TotalSpent 
+----------  ----------  -----------
+29736       1           119960.824 
+30050       1           108597.9536
+29546       1           98138.2131 
+29957       1           92663.5609 
+29796       1           86222.8072 </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q10-04: Order Total by SalesOrderID</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: JOIN SalesLT_SalesOrderHeader and SalesLT_SalesOrderDetail. Group by SalesOrderID. Show SalesOrderID, ItemCount (COUNT of details), and OrderTotal (SUM of LineTotal). Order by OrderTotal descending. Limit 5.
+TIẾNG VIỆT: JOIN bảng SalesLT_SalesOrderHeader và SalesLT_SalesOrderDetail. Nhóm theo SalesOrderID. Hiển thị SalesOrderID, ItemCount (COUNT), và OrderTotal (SUM của LineTotal). Sắp xếp theo OrderTotal giảm dần. Giới hạn 5.
+-------------------------
+RELEVANT TABLES / BẢNG LIÊN QUAN:
+SalesLT_SalesOrderHeader (SalesOrderID PK, CustomerID FK, ...)
+SalesLT_SalesOrderDetail (SalesOrderID FK, SalesOrderDetailID PK, OrderQty, LineTotal, ...)
+Join: Header.SalesOrderID = Detail.SalesOrderID</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT h.SalesOrderID, COUNT(d.SalesOrderDetailID) AS ItemCount, SUM(d.LineTotal) AS OrderTotal FROM SalesLT_SalesOrderHeader h JOIN SalesLT_SalesOrderDetail d ON h.SalesOrderID = d.SalesOrderID GROUP BY h.SalesOrderID ORDER BY OrderTotal DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>SalesOrderID  ItemCount  OrderTotal  
+------------  ---------  ------------
+71784         43         89869.276314
+71936         46         79589.616024
+71938         42         74160.228   
+71783         43         65683.367986
+71797         46         65123.463418</text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q10-05: Min/Max/Avg Price by Color with HAVING</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Group products by Color (exclude NULL). Show Color, MinPrice (MIN ListPrice), MaxPrice (MAX ListPrice), AvgPrice (ROUND AVG ListPrice to 2 decimals). Only include colors with 5 or more products (HAVING). Order by AvgPrice descending.
+TIẾNG VIỆT: Nhóm sản phẩm theo Color (loại NULL). Hiển thị Color, MinPrice (MIN), MaxPrice (MAX), AvgPrice (ROUND AVG ListPrice, 2 chữ số). Chỉ lấy màu có >= 5 sản phẩm (HAVING). Sắp xếp theo AvgPrice giảm dần.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, Color, ListPrice, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Color, MIN(ListPrice) AS MinPrice, MAX(ListPrice) AS MaxPrice, ROUND(AVG(ListPrice), 2) AS AvgPrice FROM SalesLT_Product WHERE Color IS NOT NULL GROUP BY Color HAVING COUNT(*) >= 5 ORDER BY AvgPrice DESC;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Color         MinPrice  MaxPrice  AvgPrice
+------------  --------  --------  --------
+Red           34.99     3578.27   1401.95 
+Silver        20.24     3399.99   1015.64 
+Yellow        53.99     2384.07   959.09  
+Blue          34.99     2384.07   923.68  
+Black         24.49     3374.99   757.71  
+Silver/Black  40.49     80.99     64.02   
+Multi         8.99      89.99     59.87   </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+</quiz>

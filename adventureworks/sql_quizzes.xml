@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+
+<!-- ==================== QUIZ 7 - SQL I: SELECT, CONDITION, SORT ==================== -->
+
+<question type="coderunner">
+  <name><text>Q7-01: Top 5 Expensive Products</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Select the <code>Name</code> and <code>ListPrice</code> of the top 5 most expensive products. Order by <code>ListPrice</code> descending.</p>
+<p><strong>Tiếng Việt:</strong> Chọn <code>Name</code> và <code>ListPrice</code> của 5 sản phẩm đắt nhất. Sắp xếp theo <code>ListPrice</code> giảm dần.</p>
+<hr/>
+<p><strong>Relevant table / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Product (ProductID PK, Name, ProductNumber, Color, StandardCost, ListPrice, ProductCategoryID FK, ...)</code></p>
+]]></text></questiontext>
+  <defaultgrade>1.0000000</defaultgrade>
+  <penalty>0.0000000</penalty>
+  <generalfeedback format="html"><text></text></generalfeedback>
+  <answer fraction="100"><text>SELECT Name, ListPrice FROM SalesLT_Product ORDER BY ListPrice DESC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q7-02: Black Products</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Select the <code>Name</code> and <code>Color</code> of all products where <code>Color</code> = 'Black'. Order by <code>Name</code> ascending.</p>
+<p><strong>Tiếng Việt:</strong> Chọn <code>Name</code> và <code>Color</code> của tất cả sản phẩm có màu đen (Color = 'Black'). Sắp xếp theo <code>Name</code> tăng dần.</p>
+<hr/>
+<p><strong>Relevant table / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Product (ProductID PK, Name, ProductNumber, Color, StandardCost, ListPrice, ProductCategoryID FK, ...)</code></p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT Name, Color FROM SalesLT_Product WHERE Color = 'Black' ORDER BY Name ASC;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q7-03: Sort Customers by Last Name</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Select the <code>FirstName</code> and <code>LastName</code> of the first 5 customers, ordered alphabetically by <code>LastName</code> ascending, then by <code>FirstName</code> ascending.</p>
+<p><strong>Tiếng Việt:</strong> Chọn <code>FirstName</code> và <code>LastName</code> của 5 khách hàng đầu tiên, sắp xếp theo <code>LastName</code> tăng dần, sau đó theo <code>FirstName</code> tăng dần.</p>
+<hr/>
+<p><strong>Relevant table / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Customer (CustomerID PK, FirstName, LastName, CompanyName, EmailAddress, ...)</code></p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT FirstName, LastName FROM SalesLT_Customer ORDER BY LastName ASC, FirstName ASC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q7-04: High Cost Products</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Select the <code>Name</code> and <code>StandardCost</code> of products where <code>StandardCost</code> greater than 500. Order by <code>StandardCost</code> ascending (lowest first). Limit to 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> Chọn <code>Name</code> và <code>StandardCost</code> của các sản phẩm có chi phí tiêu chuẩn (StandardCost) lớn hơn 500. Sắp xếp theo <code>StandardCost</code> tăng dần. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant table / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Product (ProductID PK, Name, ProductNumber, Color, StandardCost, ListPrice, ProductCategoryID FK, ...)</code></p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT Name, StandardCost FROM SalesLT_Product WHERE StandardCost > 500 ORDER BY StandardCost ASC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q7-05: London Addresses</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Select the <code>AddressLine1</code>, <code>City</code>, and <code>StateProvince</code> for addresses in the city 'London'. Order by <code>AddressLine1</code>. Limit to 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> Chọn <code>AddressLine1</code>, <code>City</code> và <code>StateProvince</code> của các địa chỉ ở thành phố 'London'. Sắp xếp theo <code>AddressLine1</code>. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant table / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Address (AddressID PK, AddressLine1, AddressLine2, City, StateProvince, CountryRegion, PostalCode, ...)</code></p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT AddressLine1, City, StateProvince FROM SalesLT_Address WHERE City = 'London' ORDER BY AddressLine1 LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<!-- ==================== QUIZ 8 - SQL II: JOIN, FILTER ==================== -->
+
+<question type="coderunner">
+  <name><text>Q8-01: Product with Category Name</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> JOIN <code>SalesLT_Product</code> and <code>SalesLT_ProductCategory</code>. Select the product <code>Name</code> and the category <code>Name</code> (alias as CategoryName). Filter for products with <code>ListPrice</code> &gt; 1000. Order by product <code>Name</code>. Limit 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> JOIN bảng <code>SalesLT_Product</code> và <code>SalesLT_ProductCategory</code>. Chọn <code>Name</code> sản phẩm và <code>Name</code> danh mục (đặt alias CategoryName). Lọc sản phẩm có <code>ListPrice</code> &gt; 1000. Sắp xếp theo tên sản phẩm. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Product (ProductID PK, Name, ListPrice, ProductCategoryID FK, ...)</code><br/><code>SalesLT_ProductCategory (ProductCategoryID PK, ParentProductCategoryID FK, Name, ...)</code><br/>Join: Product.ProductCategoryID = ProductCategory.ProductCategoryID</p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT p.Name, c.Name AS CategoryName FROM SalesLT_Product p JOIN SalesLT_ProductCategory c ON p.ProductCategoryID = c.ProductCategoryID WHERE p.ListPrice > 1000 ORDER BY p.Name LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q8-02: Customer Addresses</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> JOIN <code>SalesLT_Customer</code>, <code>SalesLT_CustomerAddress</code>, and <code>SalesLT_Address</code>. Select the customer's <code>FirstName</code>, <code>LastName</code>, <code>AddressType</code>, and <code>City</code>. Filter for <code>AddressType</code> = 'Home'. Limit 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> JOIN bảng <code>SalesLT_Customer</code>, <code>SalesLT_CustomerAddress</code> và <code>SalesLT_Address</code>. Chọn <code>FirstName</code>, <code>LastName</code>, <code>AddressType</code> và <code>City</code>. Lọc địa chỉ <code>AddressType</code> = 'Home'. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Customer</code>, <code>SalesLT_CustomerAddress</code>, <code>SalesLT_Address</code><br/>Join: Customer.CustomerID = CustomerAddress.CustomerID, CustomerAddress.AddressID = Address.AddressID</p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT c.FirstName, c.LastName, ca.AddressType, a.City FROM SalesLT_Customer c JOIN SalesLT_CustomerAddress ca ON c.CustomerID = ca.CustomerID JOIN SalesLT_Address a ON ca.AddressID = a.AddressID WHERE ca.AddressType = 'Home' LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q8-03: Order Details with Product</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> JOIN <code>SalesLT_SalesOrderHeader</code>, <code>SalesLT_SalesOrderDetail</code>, and <code>SalesLT_Product</code>. Select <code>SalesOrderID</code>, product <code>Name</code>, <code>OrderQty</code>, and <code>UnitPrice</code>. Filter for orders with <code>OrderQty</code> &gt;= 2. Order by <code>SalesOrderID</code>. Limit 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> JOIN bảng <code>SalesLT_SalesOrderHeader</code>, <code>SalesLT_SalesOrderDetail</code> và <code>SalesLT_Product</code>. Chọn <code>SalesOrderID</code>, tên sản phẩm <code>Name</code>, <code>OrderQty</code> và <code>UnitPrice</code>. Lọc đơn hàng có <code>OrderQty</code> &gt;= 2. Sắp xếp theo <code>SalesOrderID</code>. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_SalesOrderHeader</code>, <code>SalesLT_SalesOrderDetail</code>, <code>SalesLT_Product</code><br/>Join: Header.SalesOrderID = Detail.SalesOrderID, Detail.ProductID = Product.ProductID</p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT h.SalesOrderID, p.Name, d.OrderQty, d.UnitPrice FROM SalesLT_SalesOrderHeader h JOIN SalesLT_SalesOrderDetail d ON h.SalesOrderID = d.SalesOrderID JOIN SalesLT_Product p ON d.ProductID = p.ProductID WHERE d.OrderQty >= 2 ORDER BY h.SalesOrderID LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q8-04: Customer Orders</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> JOIN <code>SalesLT_Customer</code> and <code>SalesLT_SalesOrderHeader</code>. Select the customer's <code>FirstName</code>, <code>LastName</code>, <code>SalesOrderID</code>, and <code>OrderDate</code>. Order by <code>OrderDate</code> descending (most recent first). Limit 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> JOIN bảng <code>SalesLT_Customer</code> và <code>SalesLT_SalesOrderHeader</code>. Chọn <code>FirstName</code>, <code>LastName</code>, <code>SalesOrderID</code> và <code>OrderDate</code>. Sắp xếp theo <code>OrderDate</code> giảm dần (mới nhất trước). Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Customer</code>, <code>SalesLT_SalesOrderHeader</code><br/>Join: Customer.CustomerID = SalesOrderHeader.CustomerID</p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT c.FirstName, c.LastName, h.SalesOrderID, h.OrderDate FROM SalesLT_Customer c JOIN SalesLT_SalesOrderHeader h ON c.CustomerID = h.CustomerID ORDER BY h.OrderDate DESC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q8-05: Products Sold in Orders</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> JOIN <code>SalesLT_Product</code> and <code>SalesLT_SalesOrderDetail</code>. Select the product <code>Name</code>, <code>OrderQty</code>, and <code>UnitPrice</code>. Filter for products with <code>UnitPrice</code> &gt; 1000. Order by <code>ListPrice</code> descending (use Product table). Limit 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> JOIN bảng <code>SalesLT_Product</code> và <code>SalesLT_SalesOrderDetail</code>. Chọn <code>Name</code> sản phẩm, <code>OrderQty</code> và <code>UnitPrice</code>. Lọc sản phẩm có <code>UnitPrice</code> &gt; 1000. Sắp xếp theo <code>ListPrice</code> giảm dần. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Product</code>, <code>SalesLT_SalesOrderDetail</code><br/>Join: Product.ProductID = SalesOrderDetail.ProductID</p>
+]]></text></questiontext>
+  <answer fraction="100"><text>SELECT p.Name, d.OrderQty, d.UnitPrice FROM SalesLT_Product p JOIN SalesLT_SalesOrderDetail d ON p.ProductID = d.ProductID WHERE d.UnitPrice > 1000 ORDER BY p.ListPrice DESC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<!-- ==================== QUIZ 9 - SQL III: CTE ==================== -->
+
+<question type="coderunner">
+  <name><text>Q9-01: CTE Premium Products</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Create a CTE named <code>PremiumProducts</code> that selects <code>ProductID</code>, <code>Name</code>, <code>ListPrice</code> from <code>SalesLT_Product</code> where <code>ListPrice</code> &gt; 1000. From the CTE, select the top 5 rows ordered by <code>ListPrice</code> descending.</p>
+<p><strong>Tiếng Việt:</strong> Tạo CTE tên <code>PremiumProducts</code> chọn <code>ProductID</code>, <code>Name</code>, <code>ListPrice</code> từ <code>SalesLT_Product</code> với <code>ListPrice</code> &gt; 1000. Từ CTE, chọn 5 dòng đầu sắp xếp theo <code>ListPrice</code> giảm dần.</p>
+<hr/>
+<p><strong>Relevant table / Bảng liên quan:</strong></p>
+<pre>SalesLT_Product (ProductID PK, Name, ListPrice, ProductCategoryID FK, ...)</pre>
+]]></text></questiontext>
+  <answer fraction="100"><text>WITH PremiumProducts AS (SELECT ProductID, Name, ListPrice FROM SalesLT_Product WHERE ListPrice > 1000) SELECT * FROM PremiumProducts ORDER BY ListPrice DESC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q9-02: CTE High-Value Orders</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Create a CTE named <code>BigOrders</code> that selects <code>SalesOrderID</code>, <code>CustomerID</code>, <code>OrderDate</code>, <code>TotalDue</code> from <code>SalesLT_SalesOrderHeader</code> where <code>TotalDue</code> &gt; 10000. Select the top 5 rows from the CTE ordered by <code>TotalDue</code> descending.</p>
+<p><strong>Tiếng Việt:</strong> Tạo CTE tên <code>BigOrders</code> chọn <code>SalesOrderID</code>, <code>CustomerID</code>, <code>OrderDate</code>, <code>TotalDue</code> từ <code>SalesLT_SalesOrderHeader</code> với <code>TotalDue</code> &gt; 10000. Chọn 5 dòng đầu từ CTE sắp xếp theo <code>TotalDue</code> giảm dần.</p>
+<hr/>
+<p><strong>Relevant table / Bảng liên quan:</strong></p>
+<p><code>SalesLT_SalesOrderHeader (SalesOrderID PK, CustomerID FK, OrderDate, TotalDue, ...)</code></p>
+]]></text></questiontext>
+  <answer fraction="100"><text>WITH BigOrders AS (SELECT SalesOrderID, CustomerID, OrderDate, TotalDue FROM SalesLT_SalesOrderHeader WHERE TotalDue > 10000) SELECT * FROM BigOrders ORDER BY TotalDue DESC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q9-03: CTE Filter Category then Join</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Create a CTE named <code>BikeProducts</code> that selects <code>ProductID</code>, <code>Name</code>, <code>ListPrice</code> from <code>SalesLT_Product</code> where <code>ProductCategoryID</code> = 6 (Bikes). JOIN this CTE with <code>SalesLT_SalesOrderDetail</code> and select the product <code>Name</code>, <code>OrderQty</code>, <code>UnitPrice</code>. Limit 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> Tạo CTE tên <code>BikeProducts</code> chọn <code>ProductID</code>, <code>Name</code>, <code>ListPrice</code> từ <code>SalesLT_Product</code> với <code>ProductCategoryID</code> = 6 (Bikes). JOIN CTE này với <code>SalesLT_SalesOrderDetail</code> và chọn <code>Name</code>, <code>OrderQty</code>, <code>UnitPrice</code>. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Product</code>, <code>SalesLT_SalesOrderDetail</code>, <code>SalesLT_ProductCategory</code> (Category 6 = Bikes)</p>
+]]></text></questiontext>
+  <answer fraction="100"><text>WITH BikeProducts AS (SELECT ProductID, Name, ListPrice FROM SalesLT_Product WHERE ProductCategoryID = 6) SELECT b.Name, d.OrderQty, d.UnitPrice FROM BikeProducts b JOIN SalesLT_SalesOrderDetail d ON b.ProductID = d.ProductID LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q9-04: CTE Red Products</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Create a CTE named <code>RedProducts</code> that selects <code>ProductID</code>, <code>Name</code> from <code>SalesLT_Product</code> where <code>Color</code> = 'Red'. Join this CTE with <code>SalesLT_SalesOrderDetail</code> and select the product <code>Name</code> and <code>OrderQty</code>. Order by <code>OrderQty</code> descending. Limit 5 rows.</p>
+<p><strong>Tiếng Việt:</strong> Tạo CTE tên <code>RedProducts</code> chọn <code>ProductID</code>, <code>Name</code> từ <code>SalesLT_Product</code> với <code>Color</code> = 'Red'. JOIN CTE với <code>SalesLT_SalesOrderDetail</code> và chọn <code>Name</code>, <code>OrderQty</code>. Sắp xếp theo <code>OrderQty</code> giảm dần. Giới hạn 5 dòng.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Product</code>, <code>SalesLT_SalesOrderDetail</code></p>
+]]></text></questiontext>
+  <answer fraction="100"><text>WITH RedProducts AS (SELECT ProductID, Name FROM SalesLT_Product WHERE Color = 'Red') SELECT r.Name, d.OrderQty FROM RedProducts r JOIN SalesLT_SalesOrderDetail d ON r.ProductID = d.ProductID ORDER BY d.OrderQty DESC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+<question type="coderunner">
+  <name><text>Q9-05: CTE Customers with Orders</text></name>
+  <questiontext format="html"><text><![CDATA[
+<p><strong>English:</strong> Create a CTE named <code>OrderingCustomers</code> that selects <code>CustomerID</code>, <code>FirstName</code>, <code>LastName</code> from <code>SalesLT_Customer</code> and JOINs with <code>SalesLT_SalesOrderHeader</code> (to get only customers who have orders). From the CTE, select the top 5 rows ordered by <code>LastName</code> ascending.</p>
+<p><strong>Tiếng Việt:</strong> Tạo CTE tên <code>OrderingCustomers</code> chọn <code>CustomerID</code>, <code>FirstName</code>, <code>LastName</code> từ <code>SalesLT_Customer</code> và JOIN với <code>SalesLT_SalesOrderHeader</code> (chỉ lấy khách hàng có đơn hàng). Từ CTE, chọn 5 dòng đầu sắp xếp theo <code>LastName</code> tăng dần.</p>
+<hr/>
+<p><strong>Relevant tables / Bảng liên quan:</strong></p>
+<p><code>SalesLT_Customer</code>, <code>SalesLT_SalesOrderHeader</code><br/>Join: Customer.CustomerID = SalesOrderHeader.CustomerID</p>
+]]></text></questiontext>
+  <answer fraction="100"><text>WITH OrderingCustomers AS (SELECT DISTINCT c.CustomerID, c.FirstName, c.LastName FROM SalesLT_Customer c JOIN SalesLT_SalesOrderHeader h ON c.CustomerID = h.CustomerID) SELECT * FROM OrderingCustomers ORDER BY LastName ASC LIMIT 5;</text></answer>
+  <coderunnertype>sql</coderunnertype>
+  <useace>1</useace>
+</question>
+
+</quiz>

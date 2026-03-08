@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+
+  <question type="coderunner">
+    <name><text>Q8-01: Product with Category Name</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: JOIN SalesLT_Product and SalesLT_ProductCategory. Select the product Name and the category Name (alias as CategoryName). Filter for products with ListPrice > 1000. Order by product Name. Limit 5 rows.
+TIẾNG VIỆT: JOIN bảng SalesLT_Product và SalesLT_ProductCategory. Chọn Name sản phẩm và Name danh mục (alias CategoryName). Lọc ListPrice > 1000. Sắp xếp theo tên sản phẩm. Giới hạn 5 dòng.
+-------------------------
+RELEVANT TABLES / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ListPrice, ProductCategoryID FK, ...)
+SalesLT_ProductCategory (ProductCategoryID PK, ParentProductCategoryID FK, Name, ...)
+Join: Product.ProductCategoryID = ProductCategory.ProductCategoryID</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT p.Name, c.Name AS CategoryName FROM SalesLT_Product p JOIN SalesLT_ProductCategory c ON p.ProductCategoryID = c.ProductCategoryID WHERE p.ListPrice > 1000 ORDER BY p.Name LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name                           CategoryName   
+-----------------------------  ---------------
+HL Mountain Frame - Black, 38  Mountain Frames
+HL Mountain Frame - Black, 42  Mountain Frames
+HL Mountain Frame - Black, 44  Mountain Frames
+HL Mountain Frame - Black, 46  Mountain Frames
+HL Mountain Frame - Black, 48  Mountain Frames</text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q8-02: Customer Addresses</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: JOIN SalesLT_Customer, SalesLT_CustomerAddress, and SalesLT_Address. Select FirstName, LastName, AddressType, and City. Filter for AddressType = 'Main Office'. Limit 5 rows.
+TIẾNG VIỆT: JOIN bảng SalesLT_Customer, SalesLT_CustomerAddress và SalesLT_Address. Chọn FirstName, LastName, AddressType và City. Lọc AddressType = 'Main Office'. Giới hạn 5 dòng.
+-------------------------
+RELEVANT TABLES / BẢNG LIÊN QUAN:
+SalesLT_Customer (CustomerID PK, FirstName, LastName, ...)
+SalesLT_CustomerAddress (CustomerID FK, AddressID FK, AddressType, ...)
+SalesLT_Address (AddressID PK, City, AddressLine1, ...)
+Join: Customer.CustomerID = CustomerAddress.CustomerID, CustomerAddress.AddressID = Address.AddressID</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT c.FirstName, c.LastName, ca.AddressType, a.City FROM SalesLT_Customer c JOIN SalesLT_CustomerAddress ca ON c.CustomerID = ca.CustomerID JOIN SalesLT_Address a ON ca.AddressID = a.AddressID WHERE ca.AddressType = 'Main Office' LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>FirstName  LastName     AddressType  City       
+---------  -----------  -----------  -----------
+Catherine  Abel         Main Office  Van Nuys   
+Kim        Abercrombie  Main Office  Branch     
+Frances    Adams        Main Office  Modesto    
+Margaret   Smith        Main Office  Lewiston   
+Jay        Adams        Main Office  Kansas City</text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q8-03: Order Details with Product</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: JOIN SalesLT_SalesOrderHeader, SalesLT_SalesOrderDetail, and SalesLT_Product. Select SalesOrderID, product Name, OrderQty, and UnitPrice. Filter for OrderQty >= 2. Order by SalesOrderID. Limit 5 rows.
+TIẾNG VIỆT: JOIN bảng SalesLT_SalesOrderHeader, SalesLT_SalesOrderDetail và SalesLT_Product. Chọn SalesOrderID, Name sản phẩm, OrderQty và UnitPrice. Lọc OrderQty >= 2. Sắp xếp theo SalesOrderID. Giới hạn 5 dòng.
+-------------------------
+RELEVANT TABLES / BẢNG LIÊN QUAN:
+SalesLT_SalesOrderHeader (SalesOrderID PK, CustomerID FK, OrderDate, TotalDue, ...)
+SalesLT_SalesOrderDetail (SalesOrderID FK, SalesOrderDetailID PK, OrderQty, ProductID FK, UnitPrice, ...)
+SalesLT_Product (ProductID PK, Name, ...)
+Join: Header.SalesOrderID = Detail.SalesOrderID, Detail.ProductID = Product.ProductID</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT h.SalesOrderID, p.Name, d.OrderQty, d.UnitPrice FROM SalesLT_SalesOrderHeader h JOIN SalesLT_SalesOrderDetail d ON h.SalesOrderID = d.SalesOrderID JOIN SalesLT_Product p ON d.ProductID = p.ProductID WHERE d.OrderQty >= 2 ORDER BY h.SalesOrderID LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>SalesOrderID  Name                              OrderQty  UnitPrice
+------------  --------------------------------  --------  ---------
+71780         ML Mountain Frame-W - Silver, 42  4         218.454  
+71780         Mountain-400-W Silver, 46         2         461.694  
+71780         Mountain-500 Silver, 52           6         112.998  
+71780         HL Mountain Frame - Silver, 38    2         818.7    
+71780         Mountain-200 Black, 38            4         1376.994 </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q8-04: Customer Orders</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: JOIN SalesLT_Customer and SalesLT_SalesOrderHeader. Select FirstName, LastName, SalesOrderID, and OrderDate. Order by OrderDate descending. Limit 5 rows.
+TIẾNG VIỆT: JOIN bảng SalesLT_Customer và SalesLT_SalesOrderHeader. Chọn FirstName, LastName, SalesOrderID và OrderDate. Sắp xếp theo OrderDate giảm dần. Giới hạn 5 dòng.
+-------------------------
+RELEVANT TABLES / BẢNG LIÊN QUAN:
+SalesLT_Customer (CustomerID PK, FirstName, LastName, ...)
+SalesLT_SalesOrderHeader (SalesOrderID PK, CustomerID FK, OrderDate, TotalDue, ...)
+Join: Customer.CustomerID = SalesOrderHeader.CustomerID</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT c.FirstName, c.LastName, h.SalesOrderID, h.OrderDate FROM SalesLT_Customer c JOIN SalesLT_SalesOrderHeader h ON c.CustomerID = h.CustomerID ORDER BY h.OrderDate DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>FirstName    LastName  SalesOrderID  OrderDate          
+-----------  --------  ------------  -------------------
+Catherine    Abel      71782         2008-06-01T00:00:00
+Cory         Booth     71935         2008-06-01T00:00:00
+Christopher  Beck      71938         2008-06-01T00:00:00
+Donald       Blanton   71899         2008-06-01T00:00:00
+Walter       Brian     71895         2008-06-01T00:00:00</text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q8-05: Products Sold in Orders</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: JOIN SalesLT_Product and SalesLT_SalesOrderDetail. Select product Name, OrderQty, and UnitPrice. Filter for UnitPrice > 1000. Order by ListPrice descending. Limit 5 rows.
+TIẾNG VIỆT: JOIN bảng SalesLT_Product và SalesLT_SalesOrderDetail. Chọn Name, OrderQty và UnitPrice. Lọc UnitPrice > 1000. Sắp xếp theo ListPrice giảm dần. Giới hạn 5 dòng.
+-------------------------
+RELEVANT TABLES / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ListPrice, ...)
+SalesLT_SalesOrderDetail (SalesOrderID FK, SalesOrderDetailID PK, OrderQty, ProductID FK, UnitPrice, ...)
+Join: Product.ProductID = SalesOrderDetail.ProductID</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT p.Name, d.OrderQty, d.UnitPrice FROM SalesLT_Product p JOIN SalesLT_SalesOrderDetail d ON p.ProductID = d.ProductID WHERE d.UnitPrice > 1000 ORDER BY p.ListPrice DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name                OrderQty  UnitPrice
+------------------  --------  ---------
+Road-250 Black, 44  3         1466.01  
+Road-250 Black, 48  5         1466.01  
+Road-250 Black, 52  2         1466.01  
+Road-250 Black, 44  6         1466.01  
+Road-250 Red, 58    3         1466.01  </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+</quiz>

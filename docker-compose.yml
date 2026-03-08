@@ -1,0 +1,62 @@
+# Moodle CodeRunner (Jobe sandbox) — Docker Swarm stack
+#
+# Deploy:
+#   docker stack deploy -c docker-compose.yml coderunner
+#
+# Prerequisites:
+#   - Docker Swarm initialized
+#   - Nodes to exclude labeled: docker node update --label-add jobe.exclude=true <node-id>
+
+services:
+  jobe:
+    image: nhansp/jobeinabox:latest
+    networks:
+      - jobe_net
+    deploy:
+      mode: global
+      placement:
+        constraints:
+          - node.labels.jobe.exclude != true
+      resources:
+        limits:
+          memory: 3G
+      restart_policy:
+        condition: on-failure
+
+  lb:
+    image: haproxy:2.8
+    ports:
+      - "80:80"
+    networks:
+      - jobe_net
+    configs:
+      - source: haproxy_cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+  tunnel:
+    image: snowdreamtech/frpc:latest
+    configs:
+      - source: frpc_cfg
+        target: /etc/frp/frpc.toml
+    networks:
+      - jobe_net
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+
+networks:
+  jobe_net:
+    driver: overlay
+
+configs:
+  haproxy_cfg:
+    file: ./jobe/haproxy.cfg
+  frpc_cfg:
+    file: ./jobe/frpc.toml

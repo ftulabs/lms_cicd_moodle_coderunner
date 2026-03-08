@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+
+  <question type="coderunner">
+    <name><text>Q7-01: Top 5 Expensive Products</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select the Name and ListPrice of the top 5 most expensive products. Order by ListPrice descending.
+TIẾNG VIỆT: Chọn Name và ListPrice của 5 sản phẩm đắt nhất. Sắp xếp theo ListPrice giảm dần.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ProductNumber, Color, StandardCost, ListPrice, ProductCategoryID FK, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, ListPrice FROM SalesLT_Product ORDER BY ListPrice DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name              ListPrice
+----------------  ---------
+Road-150 Red, 62  3578.27  
+Road-150 Red, 44  3578.27  
+Road-150 Red, 48  3578.27  
+Road-150 Red, 52  3578.27  
+Road-150 Red, 56  3578.27  </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q7-02: Black Products</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select the Name and Color of the top 5 products where Color = 'Black'. Order by Name ascending.
+TIẾNG VIỆT: Chọn Name và Color của 5 sản phẩm có màu đen (Color = 'Black'). Sắp xếp theo Name tăng dần.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ProductNumber, Color, StandardCost, ListPrice, ProductCategoryID FK, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, Color FROM SalesLT_Product WHERE Color = 'Black' ORDER BY Name ASC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name                           Color
+-----------------------------  -----
+Full-Finger Gloves, L          Black
+Full-Finger Gloves, M          Black
+Full-Finger Gloves, S          Black
+HL Crankset                    Black
+HL Mountain Frame - Black, 38  Black</text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q7-03: Sort Customers by Last Name</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select the FirstName and LastName of the first 5 customers, ordered alphabetically by LastName ascending, then by FirstName ascending.
+TIẾNG VIỆT: Chọn FirstName và LastName của 5 khách hàng đầu tiên, sắp xếp theo LastName tăng dần, sau đó theo FirstName tăng dần.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Customer (CustomerID PK, FirstName, LastName, CompanyName, EmailAddress, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT FirstName, LastName FROM SalesLT_Customer ORDER BY LastName ASC, FirstName ASC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>FirstName  LastName   
+---------  -----------
+Catherine  Abel       
+Catherine  Abel       
+Kim        Abercrombie
+Kim        Abercrombie
+Frances    Adams      </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q7-04: High Cost Products</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select the Name and StandardCost of products where StandardCost greater than 500. Order by StandardCost ascending. Limit to 5 rows.
+TIẾNG VIỆT: Chọn Name và StandardCost của các sản phẩm có StandardCost lớn hơn 500. Sắp xếp theo StandardCost tăng dần. Giới hạn 5 dòng.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ProductNumber, Color, StandardCost, ListPrice, ProductCategoryID FK, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, StandardCost FROM SalesLT_Product WHERE StandardCost > 500 ORDER BY StandardCost ASC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name                           StandardCost
+-----------------------------  ------------
+Mountain-300 Black, 38         598.4354    
+Mountain-300 Black, 40         598.4354    
+Mountain-300 Black, 44         598.4354    
+Mountain-300 Black, 48         598.4354    
+HL Touring Frame - Yellow, 60  601.7437    </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q7-05: London Addresses</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select the AddressLine1, City, and StateProvince for addresses in the city 'London'. Order by AddressLine1. Limit to 5 rows.
+TIẾNG VIỆT: Chọn AddressLine1, City và StateProvince của các địa chỉ ở thành phố 'London'. Sắp xếp theo AddressLine1. Giới hạn 5 dòng.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Address (AddressID PK, AddressLine1, AddressLine2, City, StateProvince, CountryRegion, PostalCode, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT AddressLine1, City, StateProvince FROM SalesLT_Address WHERE City = 'London' ORDER BY AddressLine1 LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>AddressLine1                  City    StateProvince
+----------------------------  ------  -------------
+25 Hartfield Road, Wimbledon  London  England      
+2524 Barlby Road              London  England      
+255 Irving Street             London  England      
+399 Clearing Green            London  England      
+46-44 Albemarle Street        London  England      </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+</quiz>

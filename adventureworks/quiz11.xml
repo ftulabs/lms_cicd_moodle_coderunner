@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+
+  <question type="coderunner">
+    <name><text>Q11-01: Rank Products by Price</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select Name, ListPrice, and use RANK() OVER (ORDER BY ListPrice DESC) as PriceRank from SalesLT_Product. Limit 5.
+TIẾNG VIỆT: Chọn Name, ListPrice và dùng RANK() OVER (ORDER BY ListPrice DESC) làm PriceRank từ SalesLT_Product. Giới hạn 5.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ListPrice, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, ListPrice, RANK() OVER (ORDER BY ListPrice DESC) AS PriceRank FROM SalesLT_Product LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name              ListPrice  PriceRank
+----------------  ---------  ---------
+Road-150 Red, 62  3578.27    1        
+Road-150 Red, 44  3578.27    1        
+Road-150 Red, 48  3578.27    1        
+Road-150 Red, 52  3578.27    1        
+Road-150 Red, 56  3578.27    1        </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q11-02: Row Number by Color</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select Name, Color, ListPrice, and ROW_NUMBER() OVER (PARTITION BY Color ORDER BY ListPrice DESC) as RowNum. Filter Color IS NOT NULL. Limit 10.
+TIẾNG VIỆT: Chọn Name, Color, ListPrice và ROW_NUMBER() OVER (PARTITION BY Color ORDER BY ListPrice DESC) làm RowNum. Lọc Color IS NOT NULL. Giới hạn 10.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, Color, ListPrice, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, Color, ListPrice, ROW_NUMBER() OVER (PARTITION BY Color ORDER BY ListPrice DESC) AS RowNum FROM SalesLT_Product WHERE Color IS NOT NULL LIMIT 10;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name                    Color  ListPrice  RowNum
+----------------------  -----  ---------  ------
+Mountain-100 Black, 38  Black  3374.99    1     
+Mountain-100 Black, 42  Black  3374.99    2     
+Mountain-100 Black, 44  Black  3374.99    3     
+Mountain-100 Black, 48  Black  3374.99    4     
+Road-250 Black, 44      Black  2443.35    5     
+Road-250 Black, 48      Black  2443.35    6     
+Road-250 Black, 52      Black  2443.35    7     
+Road-250 Black, 58      Black  2443.35    8     
+Mountain-200 Black, 38  Black  2294.99    9     
+Mountain-200 Black, 42  Black  2294.99    10    </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q11-03: Running Total of ListPrice</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select Name, ListPrice, and SUM(ListPrice) OVER (ORDER BY ListPrice DESC) as RunningTotal from SalesLT_Product. Limit 5.
+TIẾNG VIỆT: Chọn Name, ListPrice và SUM(ListPrice) OVER (ORDER BY ListPrice DESC) làm RunningTotal từ SalesLT_Product. Giới hạn 5.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ListPrice, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, ListPrice, SUM(ListPrice) OVER (ORDER BY ListPrice DESC) AS RunningTotal FROM SalesLT_Product LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name              ListPrice  RunningTotal
+----------------  ---------  ------------
+Road-150 Red, 62  3578.27    17891.35    
+Road-150 Red, 44  3578.27    17891.35    
+Road-150 Red, 48  3578.27    17891.35    
+Road-150 Red, 52  3578.27    17891.35    
+Road-150 Red, 56  3578.27    17891.35    </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q11-04: Average Price per Color Partition</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select Name, Color, ListPrice, and AVG(ListPrice) OVER (PARTITION BY Color) as AvgColorPrice. Filter Color IS NOT NULL. Order by Color, ListPrice DESC. Limit 10.
+TIẾNG VIỆT: Chọn Name, Color, ListPrice và AVG(ListPrice) OVER (PARTITION BY Color) làm AvgColorPrice. Lọc Color IS NOT NULL. Sắp xếp theo Color, ListPrice giảm dần. Giới hạn 10.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, Color, ListPrice, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, Color, ListPrice, AVG(ListPrice) OVER (PARTITION BY Color) AS AvgColorPrice FROM SalesLT_Product WHERE Color IS NOT NULL ORDER BY Color, ListPrice DESC LIMIT 10;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name                    Color  ListPrice  AvgColorPrice    
+----------------------  -----  ---------  -----------------
+Mountain-100 Black, 38  Black  3374.99    757.7107865168539
+Mountain-100 Black, 42  Black  3374.99    757.7107865168539
+Mountain-100 Black, 44  Black  3374.99    757.7107865168539
+Mountain-100 Black, 48  Black  3374.99    757.7107865168539
+Road-250 Black, 44      Black  2443.35    757.7107865168539
+Road-250 Black, 48      Black  2443.35    757.7107865168539
+Road-250 Black, 52      Black  2443.35    757.7107865168539
+Road-250 Black, 58      Black  2443.35    757.7107865168539
+Mountain-200 Black, 38  Black  2294.99    757.7107865168539
+Mountain-200 Black, 42  Black  2294.99    757.7107865168539</text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+  <question type="coderunner">
+    <name><text>Q11-05: LAG - Price Difference</text></name>
+    <questiontext format="moodle_auto_format">
+      <text>ENGLISH: Select Name, ListPrice, LAG(ListPrice) OVER (ORDER BY ListPrice DESC) as PrevPrice, and (ListPrice - LAG(ListPrice) OVER (ORDER BY ListPrice DESC)) as PriceDiff. Order by ListPrice DESC. Limit 5.
+TIẾNG VIỆT: Chọn Name, ListPrice, LAG(ListPrice) OVER (ORDER BY ListPrice DESC) làm PrevPrice, và (ListPrice - LAG(...)) làm PriceDiff. Sắp xếp theo ListPrice giảm dần. Giới hạn 5.
+-------------------------
+RELEVANT TABLE / BẢNG LIÊN QUAN:
+SalesLT_Product (ProductID PK, Name, ListPrice, ...)</text>
+    </questiontext>
+    <generalfeedback format="moodle_auto_format"><text></text></generalfeedback>
+    <defaultgrade>100</defaultgrade>
+    <penalty>0</penalty>
+    <hidden>0</hidden>
+    <idnumber></idnumber>
+    <coderunnertype>sql_AdventureWorksLT2019</coderunnertype>
+    <prototypetype>0</prototypetype>
+    <allornothing>1</allornothing>
+    <penaltyregime>0</penaltyregime>
+    <precheck>0</precheck>
+    <hidecheck>0</hidecheck>
+    <showsource>0</showsource>
+    <answerboxlines>18</answerboxlines>
+    <answerboxcolumns>100</answerboxcolumns>
+    <answerpreload></answerpreload>
+    <globalextra></globalextra>
+    <useace></useace>
+    <resultcolumns></resultcolumns>
+    <template></template>
+    <iscombinatortemplate></iscombinatortemplate>
+    <allowmultiplestdins></allowmultiplestdins>
+    <answer>SELECT Name, ListPrice, LAG(ListPrice) OVER (ORDER BY ListPrice DESC) AS PrevPrice, ListPrice - LAG(ListPrice) OVER (ORDER BY ListPrice DESC) AS PriceDiff FROM SalesLT_Product ORDER BY ListPrice DESC LIMIT 5;</answer>
+    <validateonsave>1</validateonsave>
+    <testsplitterre></testsplitterre>
+    <language></language>
+    <acelang></acelang>
+    <sandbox></sandbox>
+    <grader></grader>
+    <cputimelimitsecs></cputimelimitsecs>
+    <memlimitmb></memlimitmb>
+    <sandboxparams></sandboxparams>
+    <templateparams></templateparams>
+    <hoisttemplateparams>1</hoisttemplateparams>
+    <extractcodefromjson>1</extractcodefromjson>
+    <templateparamslang>None</templateparamslang>
+    <templateparamsevalpertry>0</templateparamsevalpertry>
+    <templateparamsevald>{}</templateparamsevald>
+    <twigall>0</twigall>
+    <uiplugin></uiplugin>
+    <uiparameters></uiparameters>
+    <attachments>0</attachments>
+    <attachmentsrequired>0</attachmentsrequired>
+    <maxfilesize>10240</maxfilesize>
+    <filenamesregex></filenamesregex>
+    <filenamesexplain></filenamesexplain>
+    <displayfeedback>1</displayfeedback>
+    <giveupallowed>0</giveupallowed>
+    <prototypeextra></prototypeextra>
+    <testcases>
+      <testcase testtype="0" useasexample="1" hiderestiffail="0" mark="1.0000000" >
+      <testcode><text>-- Test 1</text></testcode>
+      <stdin><text></text></stdin>
+      <expected>
+                <text>Name              ListPrice  PrevPrice  PriceDiff
+----------------  ---------  ---------  ---------
+Road-150 Red, 62  3578.27    None       None     
+Road-150 Red, 44  3578.27    3578.27    0.0      
+Road-150 Red, 48  3578.27    3578.27    0.0      
+Road-150 Red, 52  3578.27    3578.27    0.0      
+Road-150 Red, 56  3578.27    3578.27    0.0      </text>
+      </expected>
+      <extra><text></text></extra>
+      <display><text>SHOW</text></display>
+    </testcase>
+    </testcases>
+  </question>
+
+</quiz>
