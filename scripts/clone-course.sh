@@ -15,12 +15,12 @@
 # What gets excluded: students, grades, logs, completion data
 #
 # Prerequisites:
-#   - SSH access to the Moodle server (moodle_pointer in ~/.ssh/config)
+#   - SSH access to the Moodle server (ftds_moodle in ~/.ssh/config, via ProxyJump ftds)
 #   - clone-course.php deployed to /var/www/html/moodle/admin/cli/
 
 set -euo pipefail
 
-MOODLE_HOST="moodle_pointer"
+MOODLE_HOST="ftds_moodle"
 MOODLE_CLI="/var/www/html/moodle/admin/cli"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
