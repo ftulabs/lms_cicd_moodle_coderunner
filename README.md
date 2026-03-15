@@ -5,16 +5,27 @@ Moodle CodeRunner (Jobe sandbox) deployment and course management tools for the 
 ## Architecture
 
 ```
-Moodle (ftds.online) → frpc tunnel → HAProxy LB → Jobe instances (1 per node)
+Students → ftds.online (DigitalOcean VPS, frps)
+              ├── ftds.online       → frpc tunnel → Swarm Leader → KVM VM (Moodle/Apache)
+              └── jobe.ftds.online  → frpc tunnel (Docker) → HAProxy LB → Jobe instances (1 per swarm node)
 ```
 
-- **Jobe** — code execution sandbox, runs globally across all swarm nodes
+- **Jobe** — code execution sandbox with sqlglot (MySQL/T-SQL → SQLite transpiler), runs globally across all swarm nodes
 - **HAProxy** — load balancer with health checks (`inter 10s`, `fall 5`, `rise 2`)
-- **frpc tunnel** — exposes the LB to Moodle via `jobe.ftds.online`
+- **frpc tunnel** — Docker swarm service exposing the LB to Moodle via `jobe.ftds.online`
 
-## Deploy
+> **Important:** The `[jobe]` tunnel MUST only exist in the Docker swarm `coderunner_tunnel` service
+> (which can resolve `lb` on the overlay network). Do NOT add a `[jobe]` section to the native
+> frpc config at `/etc/frp/frpc.toml` on the swarm leader — it causes a "router config conflict".
+
+## Build & Deploy
 
 ```bash
+# Build custom Jobe image with sqlglot
+docker build -t ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest ./jobe
+docker push ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
+
+# Deploy stack
 docker stack deploy -c docker-compose.yml coderunner
 ```
 
@@ -64,6 +75,7 @@ Tables use `SalesLT_` prefix (e.g. `SELECT * FROM SalesLT_Product;`).
 ```
 ├── docker-compose.yml          # Swarm stack (Jobe + HAProxy + tunnel)
 ├── jobe/
+│   ├── Dockerfile              # Custom Jobe image (base + sqlglot)
 │   ├── haproxy.cfg             # HAProxy load balancer config
 │   └── frpc.toml               # frpc tunnel config
 ├── scripts/
@@ -75,3 +87,11 @@ Tables use `SalesLT_` prefix (e.g. `SELECT * FROM SalesLT_Product;`).
     ├── convert_bak_to_db.sh    # .bak → .db conversion script
     └── ...
 ```
+
+## sqlglot (MySQL/T-SQL Support)
+
+Students can write SQL in MySQL or SQL Server (T-SQL) syntax. The Jobe image includes
+[sqlglot](https://github.com/tobymao/sqlglot) which transpiles to SQLite before execution.
+
+The CodeRunner template uses `sqlglot.transpile(sql, read="tsql", write="sqlite")` to convert
+T-SQL syntax (e.g. `TOP 5`, `ISNULL()`, square bracket identifiers) to SQLite equivalents.

@@ -1,6 +1,8 @@
 # Moodle CodeRunner (Jobe sandbox) — Docker Swarm stack
 #
-# Deploy:
+# Build & Deploy:
+#   docker build -t ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest ./jobe
+#   docker push ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
 #   docker stack deploy -c docker-compose.yml coderunner
 #
 # Prerequisites:
@@ -9,7 +11,7 @@
 
 services:
   jobe:
-    image: nhansp/jobeinabox:latest
+    image: ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
     networks:
       - jobe_net
     deploy:
