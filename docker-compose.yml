@@ -25,6 +25,22 @@ services:
       restart_policy:
         condition: on-failure
 
+  # Fallback: 2 replicas pinned to leader — survives when lab PCs reboot to Windows
+  jobe-leader:
+    image: ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
+    networks:
+      - jobe_net
+    deploy:
+      replicas: 2
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          memory: 1G
+      restart_policy:
+        condition: on-failure
+
   lb:
     image: haproxy:2.8
     ports:
