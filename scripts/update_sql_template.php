@@ -71,16 +71,15 @@ print(SEPARATOR)
 {% endfor %}
 TEMPLATE;
 
-// Find and update all prototype records for this question type
+// Find and update ALL sql-related prototype records
 $records = $DB->get_records_sql(
     "SELECT id, coderunnertype, prototypetype, template
      FROM {question_coderunner_options}
-     WHERE coderunnertype = ? AND prototypetype = 2",
-    ['sql_AdventureWorksLT2019']
+     WHERE coderunnertype LIKE 'sql%' AND prototypetype > 0"
 );
 
 if (empty($records)) {
-    echo "ERROR: No prototype found for sql_AdventureWorksLT2019\n";
+    echo "ERROR: No sql prototypes found\n";
     exit(1);
 }
 
@@ -88,7 +87,7 @@ $count = 0;
 foreach ($records as $record) {
     $DB->set_field('question_coderunner_options', 'template', $new_template, ['id' => $record->id]);
     $count++;
-    echo "Updated prototype id={$record->id}\n";
+    echo "Updated prototype id={$record->id} type={$record->coderunnertype} (proto={$record->prototypetype})\n";
 }
 
 echo "Done. Updated {$count} prototype(s).\n";
