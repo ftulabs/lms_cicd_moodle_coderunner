@@ -1,5 +1,10 @@
 # moodle-coderunner
 
+[![jobeinabox](https://github.com/ftulabs/moodle-coderunner/actions/workflows/jobeinabox.yml/badge.svg)](https://github.com/ftulabs/moodle-coderunner/actions/workflows/jobeinabox.yml)
+[![base](https://img.shields.io/badge/base-ubuntu%2024.04%20%7C%20alpine%203.21-blue)](jobe/)
+[![languages](https://img.shields.io/badge/languages-C%20%7C%20C%2B%2B%20%7C%20Java%20%7C%20Python%203%20%7C%20SQL-informational)](jobe/README.md#language-set)
+[![ingress](https://img.shields.io/badge/ingress-Cloudflare%20Tunnel-orange)](jobe/README.md#cloudflare-tunnel)
+
 Deployment for a Moodle CodeRunner setup: a Jobe execution sandbox on Docker
 Swarm, two Moodle plugins, and the scripts used to run courses on it.
 
@@ -46,13 +51,13 @@ the converter used to build the `.db` from a `.bak`.
     adventureworks/       sample database, schema, quiz XML
     scripts/              course clone, grade export, bulk regrade
     docker-compose.yml    swarm stack
-    .github/workflows/    build, test and publish the Jobe image
+    .github/workflows/    build, test and publish the jobeinabox image
 
 ## Deploy
 
     export REGISTRY=<your-registry>
-    docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobe:latest jobe/
-    docker push $REGISTRY/jobe:latest
+    docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobeinabox:latest jobe/
+    docker push $REGISTRY/jobeinabox:latest
     docker stack deploy -c docker-compose.yml coderunner
 
 Prerequisites are listed at the top of `docker-compose.yml`; the node running

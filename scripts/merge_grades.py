@@ -17,6 +17,10 @@ import re
 import unicodedata
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _courses import load as load_courses
+
 import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent / "final_exams"
@@ -32,8 +36,7 @@ def parse_xlsx_roster(path: Path, pb_col: int = 9) -> list[dict]:
     """Parse xlsx to get ordered list of {student_id, full_name, first_name, phat_bieu}.
 
     pb_col: column index for participation count
-        TIN313: 9 (col J, numeric count)
-        TIN314: 28 (col AC, TPB summary)
+        e.g. col J = 9 (direct count), col AC = 28 (summary cell)
     """
     wb = openpyxl.load_workbook(path, data_only=True)
     ws = wb.active
@@ -166,18 +169,16 @@ def merge_course(
 
 
 def main() -> None:
-    merge_course(
-        csv_path=ROOT / "TIN313_CSDL_Grades" / "_All_Students.csv",
-        xlsx_path=ROOT / "tin313_contribution.xlsx",
-        coding_col="Final_SQL",
-        pb_col=9,  # col J: direct count
-    )
-    merge_course(
-        csv_path=ROOT / "TIN314_Python_Grades" / "_All_Students.csv",
-        xlsx_path=ROOT / "Tin314_phat_bieu.xlsx",
-        coding_col="Final_CodingA",
-        pb_col=28,  # col AC: TPB summary
-    )
+    for c in load_courses():
+        contrib = c.get("contribution") or {}
+        if not contrib:
+            continue
+        merge_course(
+            csv_path=ROOT / f"{c['key']}_Grades" / "_All_Students.csv",
+            xlsx_path=ROOT / contrib["xlsx"],
+            coding_col=c["coding_col"],
+            pb_col=contrib["col"],
+        )
 
 
 if __name__ == "__main__":

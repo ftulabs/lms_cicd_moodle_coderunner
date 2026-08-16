@@ -1,0 +1,38 @@
+{
+  "_comment": [
+    "Site configuration for the grade tooling. Copy to courses.json and edit.",
+    "courses.json is gitignored: it names real courses and carries the per-quiz",
+    "score weightings, neither of which belongs in a public history.",
+    "",
+    "key            folder/file prefix used by the exported grade files",
+    "moodle_id      course id in Moodle",
+    "coding_col     which quiz column counts as the coding score",
+    "quiz_ids       moodle quiz id -> column label, for the exporter",
+    "quizzes        exported quiz name -> raw denominator and target scale",
+    "contribution   optional participation spreadsheet and its 0-based column"
+  ],
+  "courses": [
+    {
+      "key": "CS101_DB",
+      "moodle_id": 8,
+      "coding_col": "Final_SQL",
+      "quiz_ids": { "100": "Final_Theory", "110": "Final_SQL" },
+      "quizzes": {
+        "CS101_DB_Final_Theory": { "raw_max": 15, "scale": 10 },
+        "CS101_DB_Final_SQL": { "raw_max": 95, "scale": 10 }
+      },
+      "contribution": { "xlsx": "cs101_contribution.xlsx", "col": 9 }
+    },
+    {
+      "key": "CS102_PROG",
+      "moodle_id": 12,
+      "coding_col": "Final_CodingA",
+      "quiz_ids": { "101": "Final_Theory", "106": "Final_CodingA" },
+      "quizzes": {
+        "CS102_PROG_Final_Theory": { "raw_max": 10, "scale": 10 },
+        "CS102_PROG_Final_CodingA": { "raw_max": 5, "scale": 10 }
+      },
+      "contribution": { "xlsx": "cs102_participation.xlsx", "col": 28 }
+    }
+  ]
+}

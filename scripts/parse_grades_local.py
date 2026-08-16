@@ -12,22 +12,12 @@ from collections import defaultdict
 WORK = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("final_exams/work")
 OUT  = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("final_exams")
 
-# Quiz metadata: raw sumgrades (denominator) and target grade (scale)
-# From the API data captured earlier
-COURSES = {
-    "TIN313_CSDL": {
-        "quizzes": {
-            "TIN313_CSDL_Final_Theory": {"raw_max": 15, "scale": 10},
-            "TIN313_CSDL_Final_SQL":    {"raw_max": 95, "scale": 10},
-        },
-    },
-    "TIN314_Python": {
-        "quizzes": {
-            "TIN314_Python_Final_Theory":  {"raw_max": 10, "scale": 10},
-            "TIN314_Python_Final_CodingA": {"raw_max": 5,  "scale": 10},
-        },
-    },
-}
+# Quiz metadata: raw sumgrades (denominator) and target grade (scale).
+# Site-specific; see courses.example.json.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _courses import load as load_courses
+
+COURSES = {c["key"]: {"quizzes": c["quizzes"]} for c in load_courses()}
 
 BOM = "\ufeff"
 
@@ -85,7 +75,7 @@ for course_name, cinfo in COURSES.items():
 
         for txt_file in student_folder.glob("*.txt"):
             # Determine which quiz from filename
-            # e.g. "TIN313_CSDL_Final_SQL_attempt1.txt"
+            # e.g. "<course-key>_Final_SQL_attempt1.txt"
             fname = txt_file.stem  # without .txt
             quiz_key = None
             for ql in quiz_labels:

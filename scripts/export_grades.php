@@ -60,24 +60,22 @@ function extract_class($firstname) {
     return 'Other';
 }
 
-$courses = [
-    [
-        'id' => 8,
-        'name' => 'TIN313_CSDL',
-        'quizzes' => [
-            100 => 'Final_Theory',
-            110 => 'Final_SQL',
-        ],
-    ],
-    [
-        'id' => 12,
-        'name' => 'TIN314_Python',
-        'quizzes' => [
-            101 => 'Final_Theory',
-            106 => 'Final_CodingA',
-        ],
-    ],
-];
+// Site-specific; see courses.example.json.
+$cfgPath = __DIR__ . '/courses.json';
+if (!file_exists($cfgPath)) {
+    fwrite(STDERR, "missing courses.json -- copy courses.example.json and edit it\n");
+    exit(1);
+}
+$courses = array_map(function ($c) {
+    return [
+        'id'      => $c['moodle_id'],
+        'name'    => $c['key'],
+        'quizzes' => array_combine(
+            array_map('intval', array_keys($c['quiz_ids'])),
+            array_values($c['quiz_ids'])
+        ),
+    ];
+}, json_decode(file_get_contents($cfgPath), true)['courses']);
 
 foreach ($courses as $course) {
     $students = [];

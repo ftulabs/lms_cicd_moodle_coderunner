@@ -16,10 +16,12 @@ import re
 import unicodedata
 from pathlib import Path
 
+from _courses import load as load_courses
+
 ROOT = Path(__file__).resolve().parent.parent / "final_exams"
 TARGETS = [
-    (ROOT / "TIN313_CSDL_Grades" / "_All_Students.csv", "Final_SQL"),
-    (ROOT / "TIN314_Python_Grades" / "_All_Students.csv", "Final_CodingA"),
+    (ROOT / f"{c['key']}_Grades" / "_All_Students.csv", c["coding_col"])
+    for c in load_courses()
 ]
 
 CLASS_RE = re.compile(r"^(K6\d)(?:\.FTU)?$", re.IGNORECASE)

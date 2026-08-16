@@ -6,19 +6,19 @@
 #
 # Pull requests build and test but do not publish. Only main publishes.
 
-name: jobe
+name: jobeinabox
 
 on:
   push:
     branches: [main]
-    paths: ['jobe/**', '.github/workflows/jobe.yml']
+    paths: ['jobe/**', '.github/workflows/jobeinabox.yml']
   pull_request:
-    paths: ['jobe/**', '.github/workflows/jobe.yml']
+    paths: ['jobe/**', '.github/workflows/jobeinabox.yml']
   workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE: ghcr.io/${{ github.repository_owner }}/jobe
+  IMAGE: ghcr.io/${{ github.repository_owner }}/jobeinabox
 
 jobs:
   build:
@@ -40,21 +40,21 @@ jobs:
         with:
           context: jobe
           file: jobe/Dockerfile.${{ matrix.base }}
-          tags: jobe:${{ matrix.base }}
+          tags: jobeinabox:${{ matrix.base }}
           load: true
           cache-from: type=gha,scope=${{ matrix.base }}
           cache-to: type=gha,scope=${{ matrix.base }},mode=max
 
       - name: Size
         run: |
-          s=$(docker image inspect jobe:${{ matrix.base }} --format '{{.Size}}')
+          s=$(docker image inspect jobeinabox:${{ matrix.base }} --format '{{.Size}}')
           echo "### ${{ matrix.base }}: $((s/1024/1024)) MB" >> "$GITHUB_STEP_SUMMARY"
 
       # A container that starts but cannot compile C is a failed build.
       - name: Smoke test
         run: |
           chmod +x jobe/smoke-test.sh
-          ./jobe/smoke-test.sh jobe:${{ matrix.base }}
+          ./jobe/smoke-test.sh jobeinabox:${{ matrix.base }}
 
       # SQL is >99% of real usage, and it is graded on exact text: sqlglot
       # transpiles the answer, the sqlite3 CLI renders it under `.mode column`.
@@ -63,7 +63,7 @@ jobs:
       - name: SQL regression
         run: |
           chmod +x jobe/sql-regression-test.sh
-          ./jobe/sql-regression-test.sh jobe:${{ matrix.base }} \
+          ./jobe/sql-regression-test.sh jobeinabox:${{ matrix.base }} \
             adventureworks/AdventureWorksLT2019.db
 
       - name: Log in to GHCR
@@ -78,11 +78,11 @@ jobs:
       - name: Push
         if: github.event_name != 'pull_request'
         run: |
-          docker tag jobe:${{ matrix.base }} "$IMAGE:${{ matrix.base }}"
-          docker tag jobe:${{ matrix.base }} "$IMAGE:${{ matrix.base }}-${GITHUB_SHA::7}"
+          docker tag jobeinabox:${{ matrix.base }} "$IMAGE:${{ matrix.base }}"
+          docker tag jobeinabox:${{ matrix.base }} "$IMAGE:${{ matrix.base }}-${GITHUB_SHA::7}"
           docker push "$IMAGE:${{ matrix.base }}"
           docker push "$IMAGE:${{ matrix.base }}-${GITHUB_SHA::7}"
           if [ "${{ matrix.base }}" = "ubuntu" ]; then
-            docker tag jobe:ubuntu "$IMAGE:latest"
+            docker tag jobeinabox:ubuntu "$IMAGE:latest"
             docker push "$IMAGE:latest"
           fi

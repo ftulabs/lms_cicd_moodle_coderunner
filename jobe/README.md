@@ -138,8 +138,8 @@ planes need a direct A record.
 
 ## Build and deploy
 
-    docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobe:latest jobe/
-    docker push $REGISTRY/jobe:latest
+    docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobeinabox:latest jobe/
+    docker push $REGISTRY/jobeinabox:latest
     docker stack deploy -c docker-compose.yml coderunner
 
 The build clones Jobe at `JOBE_VERSION` (default `master`). Pin a tag for

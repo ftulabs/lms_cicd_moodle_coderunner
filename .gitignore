@@ -23,3 +23,6 @@ venv/
 # Cloudflare Tunnel credentials (never commit)
 jobe/creds.json
 jobe/*.json
+
+# Site course config (real course names + score weightings)
+scripts/courses.json

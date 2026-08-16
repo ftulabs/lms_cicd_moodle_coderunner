@@ -1,8 +1,8 @@
 # Moodle CodeRunner (Jobe sandbox) — Docker Swarm stack
 #
 # Build & Deploy:
-#   docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobe:latest jobe/
-#   docker push $REGISTRY/jobe:latest
+#   docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobeinabox:latest jobe/
+#   docker push $REGISTRY/jobeinabox:latest
 #   docker stack deploy -c docker-compose.yml coderunner
 #
 # Build and push before deploying. The image moved from `jobe-sqlglot` to `jobe`
@@ -24,7 +24,7 @@
 
 services:
   jobe:
-    image: ${REGISTRY:?set REGISTRY, e.g. registry.example:5000}/jobe:latest
+    image: ${REGISTRY:?set REGISTRY, e.g. registry.example:5000}/jobeinabox:latest
     networks:
       - jobe_net
     deploy:
@@ -41,7 +41,7 @@ services:
   # Fallback replicas on managers: lab PCs dual-boot, so the global service can
   # drop to zero nodes. These keep a guaranteed pool alive.
   jobe-leader:
-    image: ${REGISTRY:?set REGISTRY, e.g. registry.example:5000}/jobe:latest
+    image: ${REGISTRY:?set REGISTRY, e.g. registry.example:5000}/jobeinabox:latest
     networks:
       - jobe_net
     deploy:
