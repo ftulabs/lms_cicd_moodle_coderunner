@@ -56,15 +56,13 @@ jobs:
           chmod +x jobe/smoke-test.sh
           ./jobe/smoke-test.sh jobeinabox:${{ matrix.base }}
 
-      # SQL is >99% of real usage, and it is graded on exact text: sqlglot
-      # transpiles the answer, the sqlite3 CLI renders it under `.mode column`.
-      # Column formatting shifts between sqlite3 releases, so replay a real
-      # submission and diff against the stored expected output.
-      - name: SQL regression
+      # Every case in jobe/tests: one source file per language plus a
+      # .expected sibling. Includes a real T-SQL submission, which is >99% of
+      # usage and is graded on exact text.
+      - name: Test cases
         run: |
-          chmod +x jobe/sql-regression-test.sh
-          ./jobe/sql-regression-test.sh jobeinabox:${{ matrix.base }} \
-            adventureworks/AdventureWorksLT2019.db
+          chmod +x jobe/run-tests.py
+          ./jobe/run-tests.py jobeinabox:${{ matrix.base }}
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'

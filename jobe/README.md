@@ -150,32 +150,20 @@ anything you intend to reproduce.
 `smoke-test.sh <image>` compiles and runs one submission per language. A
 container that starts but cannot compile C is a failed build.
 
-`sql-regression-test.sh <image> <db>` replays a real T-SQL submission through
-sqlglot and the sqlite3 CLI and diffs against the expected output stored in the
-question bank, byte for byte. SQL is >99% of usage and is graded on exact text,
-so this is the test that actually protects grades. Both run in CI on both bases.
+`run-tests.py <image>` runs everything in `tests/`. A case is a source file plus
+a `.expected` sibling, and the extension picks the language, so adding a case is
+two files and no code:
 
-`stress-test.py <image> <db>` ramps concurrency against the same SQL workload.
+    tests/nqueens_fib.{c,cpp,java,py}   n-queens(11) and fib(10^18) mod 1e9+7
+    tests/top5_black.sql                a real T-SQL submission from the bank
 
-Measured per container, 24-thread host:
+The compiled languages solve identical problems and must print the same line, so
+a wrong answer localises to one toolchain instead of the harness. The `.sql` case
+is wrapped in the same template CodeRunner uses -- sqlglot transpile, then the
+sqlite3 CLI under `.mode column` -- and diffed byte for byte, because SQL is
+>99% of usage and is graded on exact text.
 
-| concurrency | req/s | p50 | p95 |
-|---|---|---|---|
-| 1 | 2.4 | 0.42s | 0.44s |
-| 8 | 19.2 | 0.41s | 0.45s |
-| 16 | 30.3 | 0.42s | 0.74s |
-| 24 | 33.3 | 0.48s | 1.42s |
-| 32 | 31.9 | 0.45s | 1.49s |
-| 128 | 28.8 | 1.93s | 3.92s |
-
-Throughput saturates near 16–24 concurrent at roughly 33 req/s; past that,
-latency grows and throughput does not. **Jobe queues rather than rejecting** —
-zero overload responses and zero errors all the way to 128 concurrent, so the
-capacity signal is latency, never a sandbox error the student can see. Alpine
-tracks Ubuntu within about 5%.
-
-`jobe_max_users` is 16, below the host's 24 threads. Raising it buys little:
-24 concurrent already yields only ~10% more throughput than 16.
+`stress-test.py <image> <db>` ramps concurrency. Both run in CI on both bases.
 
 Note both bases pass the SQL regression despite shipping different sqlite3 releases
 (3.45 vs 3.48). That is one query, not a proof: `.mode column` widths and header
