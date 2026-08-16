@@ -1,0 +1,88 @@
+# Build both Jobe bases, prove they grade, publish to GHCR.
+#
+# Two bases exist on purpose: Ubuntu pins the toolchain students are graded
+# against, Alpine trades that for size. Build both every time so the comparison
+# stays honest and neither rots.
+#
+# Pull requests build and test but do not publish. Only main publishes.
+
+name: jobe
+
+on:
+  push:
+    branches: [main]
+    paths: ['jobe/**', '.github/workflows/jobe.yml']
+  pull_request:
+    paths: ['jobe/**', '.github/workflows/jobe.yml']
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: ghcr.io/${{ github.repository_owner }}/jobe
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        base: [ubuntu, alpine]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: jobe
+          file: jobe/Dockerfile.${{ matrix.base }}
+          tags: jobe:${{ matrix.base }}
+          load: true
+          cache-from: type=gha,scope=${{ matrix.base }}
+          cache-to: type=gha,scope=${{ matrix.base }},mode=max
+
+      - name: Size
+        run: |
+          s=$(docker image inspect jobe:${{ matrix.base }} --format '{{.Size}}')
+          echo "### ${{ matrix.base }}: $((s/1024/1024)) MB" >> "$GITHUB_STEP_SUMMARY"
+
+      # A container that starts but cannot compile C is a failed build.
+      - name: Smoke test
+        run: |
+          chmod +x jobe/smoke-test.sh
+          ./jobe/smoke-test.sh jobe:${{ matrix.base }}
+
+      # SQL is >99% of real usage, and it is graded on exact text: sqlglot
+      # transpiles the answer, the sqlite3 CLI renders it under `.mode column`.
+      # Column formatting shifts between sqlite3 releases, so replay a real
+      # submission and diff against the stored expected output.
+      - name: SQL regression
+        run: |
+          chmod +x jobe/sql-regression-test.sh
+          ./jobe/sql-regression-test.sh jobe:${{ matrix.base }} \
+            adventureworks/AdventureWorksLT2019.db
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Ubuntu is the default: it holds the grading contract steady.
+      - name: Push
+        if: github.event_name != 'pull_request'
+        run: |
+          docker tag jobe:${{ matrix.base }} "$IMAGE:${{ matrix.base }}"
+          docker tag jobe:${{ matrix.base }} "$IMAGE:${{ matrix.base }}-${GITHUB_SHA::7}"
+          docker push "$IMAGE:${{ matrix.base }}"
+          docker push "$IMAGE:${{ matrix.base }}-${GITHUB_SHA::7}"
+          if [ "${{ matrix.base }}" = "ubuntu" ]; then
+            docker tag jobe:ubuntu "$IMAGE:latest"
+            docker push "$IMAGE:latest"
+          fi

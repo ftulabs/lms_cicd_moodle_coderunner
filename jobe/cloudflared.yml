@@ -1,0 +1,23 @@
+# Cloudflare Tunnel config for coderunner-jobe (replaces frp -> DigitalOcean droplet).
+# Runs as the swarm `tunnel` service on the jobe_net overlay, so it resolves the
+# `lb` haproxy service by name and preserves the load balancer in the request path:
+#   internet -> CF edge -> tunnel -> lb (haproxy, sticky by X-CodeRunner-Job-Id) -> jobe workers
+#
+# Credentials (TunnelSecret) are injected separately as the external swarm secret
+# `cloudflared_creds`, mounted at /etc/cloudflared/creds.json. Keep them out of git.
+#
+# NOTE: do NOT route tailnet.example.com (headscale) through CF — the edge strips the
+# `Upgrade: tailscale-control-protocol` header. Only plain HTTP/WS services belong here.
+tunnel: a431a5c4-a180-485e-b8b3-9c8936e44e5e
+credentials-file: /etc/cloudflared/creds.json
+no-autoupdate: true
+# Force http2 (TCP): QUIC (UDP 7844) is unreliable on the FTU LAN -> chronic
+# "failed to dial to edge with quic: timeout: no recent network activity" flapping.
+# The wol tunnel is already http2 and is far more stable. Cloudflare's documented
+# remedy when UDP 7844 is blocked/throttled.
+protocol: http2
+
+ingress:
+  - hostname: jobe.ftds.online
+    service: http://lb:80
+  - service: http_status:404

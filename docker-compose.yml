@@ -1,17 +1,25 @@
 # Moodle CodeRunner (Jobe sandbox) — Docker Swarm stack
 #
 # Build & Deploy:
-#   docker build -t ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest ./jobe
-#   docker push ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
+#   docker build -f jobe/Dockerfile.ubuntu -t ${REGISTRY:-<registry-host>:5000}/jobe:latest jobe/
+#   docker push ${REGISTRY:-<registry-host>:5000}/jobe:latest
 #   docker stack deploy -c docker-compose.yml coderunner
+#
+# Build and push before deploying. The image moved from `jobe-sqlglot` to `jobe`
+# when the build stopped being "upstream plus sqlglot" and became its own thing;
+# a deploy against a registry that has not seen the new name will not schedule.
+#
+# CI publishes the same images to ghcr.io/ftulabs/jobe. The fleet still pulls
+# from the local registry: grading must not depend on internet reachability.
 #
 # Prerequisites:
 #   - Docker Swarm initialized
 #   - Nodes to exclude labeled: docker node update --label-add jobe.exclude=true <node-id>
+#   - API keys as an external swarm secret `api_keys` (entrypoint reads it at boot)
 
 services:
   jobe:
-    image: ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
+    image: ${REGISTRY:-<registry-host>:5000}/jobe:latest
     networks:
       - jobe_net
     deploy:
@@ -27,7 +35,7 @@ services:
 
   # Fallback: 2 replicas pinned to leader — survives when lab PCs reboot to Windows
   jobe-leader:
-    image: ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
+    image: ${REGISTRY:-<registry-host>:5000}/jobe:latest
     networks:
       - jobe_net
     deploy:
@@ -43,8 +51,17 @@ services:
 
   lb:
     image: haproxy:2.8
+    # HOST-mode port 8079 (NOT ingress): the swarm ingress port-allocator is wedged
+    # (an ingress publish sticks tasks in "new"), and the external path already goes
+    # cloudflared -> http://lb:80 over the overlay. This host port exists for the
+    # INTERNAL Moodle -> jobe link: the Moodle KVM on leader's libvirt NAT reaches it
+    # at <vm-gateway>:8079 (its gateway = leader host), so CodeRunner's jobe_host is
+    # <vm-gateway>:8079 -- no Cloudflare hairpin for exam code execution.
+    # Pinned to leader so that host port stays where Moodle (and cloudflared) live.
     ports:
-      - "80:80"
+      - target: 80
+        published: 8079
+        mode: host
     networks:
       - jobe_net
     configs:
@@ -54,13 +71,19 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.role == manager
+          - node.hostname == leader
 
+  # Public ingress via Cloudflare Tunnel (replaces the old frp -> DigitalOcean droplet).
+  # On jobe_net so it resolves `lb` directly; the haproxy LB stays in the request path.
   tunnel:
-    image: snowdreamtech/frpc:latest
+    image: cloudflare/cloudflared:latest
+    command: tunnel --config /etc/cloudflared/config.yml run
     configs:
-      - source: frpc_cfg
-        target: /etc/frp/frpc.toml
+      - source: cloudflared_cfg
+        target: /etc/cloudflared/config.yml
+    secrets:
+      - source: cloudflared_creds
+        target: /etc/cloudflared/creds.json
     networks:
       - jobe_net
     deploy:
@@ -68,13 +91,28 @@ services:
       placement:
         constraints:
           - node.role == manager
+      restart_policy:
+        condition: on-failure
 
 networks:
   jobe_net:
     driver: overlay
+    # /20 (4094 IPs). The old /24 was exhausted: a global jobe task per node
+    # (~66) plus a per-node overlay load-balancer endpoint each, plus churn, blows
+    # past 254 and wedges new allocations (lb/tunnel stuck in "new"). Resizing an
+    # overlay requires recreating it (docker stack rm coderunner, then redeploy).
+    ipam:
+      config:
+        - subnet: 10.10.0.0/20
 
 configs:
   haproxy_cfg:
     file: ./jobe/haproxy.cfg
-  frpc_cfg:
-    file: ./jobe/frpc.toml
+  cloudflared_cfg:
+    file: ./jobe/cloudflared.yml
+
+secrets:
+  # Injected out-of-band: leader:/etc/cloudflared/<uuid>.json piped into
+  #   docker secret create cloudflared_creds -
+  cloudflared_creds:
+    external: true

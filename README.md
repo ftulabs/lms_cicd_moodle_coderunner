@@ -35,6 +35,13 @@ Teacher (Claude Code) ──→ mqc CLI ──→ Xavier LLM (<registry-host>:88
 - **local_moopsext** — our custom plugin with 8 external functions for clone/timeline/import/enrol/groups/announcements
 - **Xavier** — Jetson AGX running `Qwen3.5-35B-A3B`, OpenAI-compatible API behind a cluster nginx proxy
 
+> **Tailnet addressability (added 2026-04-21):** all the LAN hosts referenced above (`<registry-host>`, `<llm-host>`, etc.) are also reachable via MagicDNS on the FTU Headscale tailnet (`https://tailnet.example.com`):
+> - `<registry-host>` → `<host>.tailnet` (server `x`)
+> - `<llm-host>` → `<llm>.tailnet` (Xavier LLM)
+> - `<worker-host>` → `<worker>.tailnet`
+>
+> LAN IPs still work unchanged. Use the tailnet name when you're running off-LAN (home, CI) and want DNS-resilient addressing; use the LAN IP when you're inside b411 or on the WG hub for fastest throughput. `ftds.online` DNS sits on Cloudflare (moved from Squarespace). Public ingress for `jobe.ftds.online` is now a Cloudflare Tunnel, not frp — the DigitalOcean droplet is retired. See `jobe/README.md`.
+
 > **Important:** The `[jobe]` tunnel MUST only exist in the Docker swarm `coderunner_tunnel` service
 > (which can resolve `lb` on the overlay network). Do NOT add a `[jobe]` section to the native
 > frpc config at `/etc/frp/frpc.toml` on the swarm leader — it causes a "router config conflict".

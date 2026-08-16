@@ -1,0 +1,109 @@
+# Jobe on Alpine. musl, busybox, no recommends, no graphics stack.
+#
+# Upstream jobeinabox installs every language it can reach and lands near 3.7 GB.
+# Almost none of that is compilers: a non-headless JDK drags in libgl1 -> mesa ->
+# llvm, Octave drags in Qt5/FLTK/GLEW, python3-opencv drags in VTK. Strip the
+# language set to what is taught and the graphics stack has nothing to hang off.
+#
+# Trade-off, stated plainly: musl is not glibc and Alpine tracks newer compilers
+# than Ubuntu LTS. Student code is graded on exact output, so this base changes
+# the reference environment. Use Dockerfile.ubuntu when that matters more than
+# size; use this when it does not.
+#
+# Jobe's installer is portable enough, with two Alpine caveats:
+#   - it calls useradd, which lives in `shadow`, not busybox
+#   - it finds the web user via `ps aux` and reads column 1. Busybox puts PID
+#     there, procps puts USER. Without `procps` detection silently yields a
+#     number, matches nothing, and the install aborts.
+#
+# Debian bundles PHP extensions that Alpine splits into packages. CodeIgniter
+# needs tokenizer; miss it and every route 500s with `undefined function
+# token_get_all()`. Jobe needs sysvsem for its uid pool and ctype to validate
+# uploaded file ids -- the latter only fails once a question ships a support
+# file, so a language smoke test will not catch it.
+# Alpine also denies the filesystem by default, so Jobe's tree needs an
+# explicit grant, and `acl` must be present or the installer's setfacl calls
+# vanish and every run dies with EACCES writing __pycache__. Jobe also does a
+# literal exec('bash prog.cmd'); busybox ash is not bash, and the failure is
+# silent -- no prog.out, and the caller reports a missing file, not a missing
+# shell. None of this is hard, but it is not a base swap
+# either -- budget porting time, not a one-line FROM change.
+
+FROM docker.io/alpine:3.21
+
+LABEL org.opencontainers.image.title="jobe (alpine)" \
+      org.opencontainers.image.source="https://github.com/ftulabs/moodle-coderunner"
+
+ARG TZ=Asia/Ho_Chi_Minh
+ARG JOBE_VERSION=master
+# Add a language without editing this file.
+ARG EXTRA_APK=""
+ARG EXTRA_PIP=""
+
+ENV LANG=C.UTF-8
+
+COPY files/000-jobe.conf /
+COPY docker-entrypoint.sh /usr/local/bin/
+
+RUN set -eux; \
+    apk add --no-cache \
+        apache2 apache2-utils \
+        php83 php83-apache2 php83-cli php83-intl php83-mbstring \
+        php83-session php83-curl php83-xml php83-fileinfo \
+        php83-tokenizer php83-simplexml php83-dom php83-phar \
+        php83-openssl php83-iconv php83-posix php83-ctype \
+        php83-sysvsem php83-sysvshm php83-sysvmsg \
+        build-base linux-headers \
+        openjdk21-jdk \
+        python3 py3-pip \
+        sqlite \
+        git shadow sudo tzdata \
+        acl bash procps \
+        ${EXTRA_APK}; \
+    pip3 install --no-cache-dir --break-system-packages sqlglot ${EXTRA_PIP}; \
+    cp /usr/share/zoneinfo/"$TZ" /etc/localtime; echo "$TZ" > /etc/timezone; \
+    # Apache on Alpine ships its own vhost set; replace with Jobe's.
+    rm -f /etc/apache2/conf.d/default.conf; \
+    # The vhost is written for Debian, which exports APACHE_LOG_DIR from
+    # /etc/apache2/envvars. Alpine has no envvars, so bake the path in.
+    sed 's|${APACHE_LOG_DIR}|/var/log/apache2|g' /000-jobe.conf \
+        > /etc/apache2/conf.d/jobe.conf; \
+    rm -f /000-jobe.conf; \
+    # Alpine's httpd.conf denies the filesystem by default and whitelists only
+    # its own docroot. Debian grants /var/www, so the vhost alone is enough
+    # there; here Jobe's tree must be granted explicitly or every request 403s.
+    printf '%s\n' \
+        '<Directory /var/www/html>' \
+        '    Options FollowSymLinks' \
+        '    AllowOverride All' \
+        '    Require all granted' \
+        '</Directory>' >> /etc/apache2/conf.d/jobe.conf; \
+    sed -i 's|^#\(LoadModule rewrite_module\)|\1|' /etc/apache2/httpd.conf; \
+    echo 'ServerName localhost' >> /etc/apache2/httpd.conf; \
+    ln -sf /proc/self/fd/1 /var/log/apache2/access.log; \
+    ln -sf /proc/self/fd/1 /var/log/apache2/error.log; \
+    mkdir -p /var/crash /run/apache2; chmod 777 /var/crash; \
+    echo '<!DOCTYPE html><html lang="en"><title>Jobe</title><h1>Jobe</h1></html>' > /var/www/localhost/htdocs/index.html; \
+    mkdir -p /var/www/html; \
+    git clone --depth 1 --single-branch --branch ${JOBE_VERSION} \
+        https://github.com/trampgeek/jobe.git /var/www/html/jobe; \
+    # The installer identifies the web user from a *running* process, and takes
+    # the install root from cwd. Skip either and it chowns / instead of Jobe.
+    # Start httpd by absolute path: the installer greps ps output for
+    # /usr/sbin/httpd, and argv[0] is whatever we typed. `httpd -k start` sets
+    # argv[0] to "httpd", matches nothing, and detection fails.
+    /usr/sbin/httpd -k start; \
+    cd /var/www/html/jobe; \
+    python3 /var/www/html/jobe/install --max_uid=500; \
+    /usr/sbin/httpd -k stop || true; \
+    chown -R apache:apache /var/www/html; \
+    chmod +x /usr/local/bin/docker-entrypoint.sh; \
+    rm -rf /var/cache/apk/* /root/.cache
+
+EXPOSE 80
+
+HEALTHCHECK --interval=1m --timeout=2s \
+    CMD python3 /var/www/html/jobe/minimaltest.py || exit 1
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["httpd", "-D", "FOREGROUND"]

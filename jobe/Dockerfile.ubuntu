@@ -1,0 +1,84 @@
+# Jobe on Ubuntu LTS. glibc, conservative compilers, trimmed language set.
+#
+# The reference build. Student code is graded on exact output, so the toolchain
+# versions here are the contract: gcc/g++ 13, OpenJDK 21, Python 3.12. Ubuntu
+# LTS holds those still for years. Prefer this base unless size is the goal.
+#
+# Same trim as the Alpine variant, and the same reason. Upstream jobeinabox
+# reaches ~3.7 GB not because compilers are large but because optional languages
+# drag in a graphics stack:
+#
+#   default-jdk       -> openjdk-21-jre (non-headless) -> libgl1 -> mesa -> llvm20
+#   octave            -> Qt5, FLTK, GLEW, gl2ps  (819 MB closure, 309 pkgs)
+#   python3-opencv    -> libopencv-viz -> libvtk9.1
+#   libamdhip64-5     -> libamd-comgr2              (AMD ROCm, never used)
+#   libllvm17t64                                    (orphan, no reverse deps)
+#
+# Take the headless JDK and drop the untaught languages and the whole stack has
+# nothing left to hang off.
+
+FROM docker.io/ubuntu:24.04
+
+LABEL org.opencontainers.image.title="jobe (ubuntu)" \
+      org.opencontainers.image.source="https://github.com/ftulabs/moodle-coderunner"
+
+ARG TZ=Asia/Ho_Chi_Minh
+ARG JOBE_VERSION=master
+# Add a language without editing this file.
+ARG EXTRA_APT=""
+ARG EXTRA_PIP=""
+
+ENV APACHE_RUN_USER=www-data \
+    APACHE_RUN_GROUP=www-data \
+    APACHE_LOG_DIR=/var/log/apache2 \
+    APACHE_LOCK_DIR=/var/lock/apache2 \
+    APACHE_PID_FILE=/var/run/apache2.pid \
+    LANG=C.UTF-8 \
+    DEBIAN_FRONTEND=noninteractive
+
+COPY files/000-jobe.conf /
+COPY docker-entrypoint.sh /usr/local/bin/
+
+RUN set -eux; \
+    ln -snf /usr/share/zoneinfo/"$TZ" /etc/localtime; echo "$TZ" > /etc/timezone; \
+    apt-get update; \
+    apt-get --no-install-recommends install -yq \
+        acl apache2 libapache2-mod-php \
+        php php-cli php-intl php-mbstring \
+        build-essential \
+        openjdk-21-jdk-headless \
+        python3 python3-pip python3-setuptools pylint \
+        sqlite3 \
+        git sudo tzdata unzip \
+        ${EXTRA_APT}; \
+    pip3 install --no-cache-dir --break-system-packages sqlglot ${EXTRA_PIP}; \
+    pylint --reports=no --score=n --generate-rcfile > /etc/pylintrc; \
+    ln -sf /proc/self/fd/1 /var/log/apache2/access.log; \
+    ln -sf /proc/self/fd/1 /var/log/apache2/error.log; \
+    sed -i "s/export LANG=C/export LANG=$LANG/" /etc/apache2/envvars; \
+    sed -i '1 i ServerName localhost' /etc/apache2/apache2.conf; \
+    sed -i 's/ServerTokens\ OS/ServerTokens Prod/' /etc/apache2/conf-enabled/security.conf; \
+    sed -i 's/ServerSignature\ On/ServerSignature Off/' /etc/apache2/conf-enabled/security.conf; \
+    rm /etc/apache2/sites-enabled/000-default.conf; \
+    mv /000-jobe.conf /etc/apache2/sites-enabled/; \
+    mkdir -p /var/crash; chmod 777 /var/crash; \
+    echo '<!DOCTYPE html><html lang="en"><title>Jobe</title><h1>Jobe</h1></html>' > /var/www/html/index.html; \
+    git clone --depth 1 --single-branch --branch ${JOBE_VERSION} \
+        https://github.com/trampgeek/jobe.git /var/www/html/jobe; \
+    # The installer identifies the web user from a *running* process, and takes
+    # the install root from cwd. Skip either and it chowns / instead of Jobe.
+    apache2ctl start; \
+    cd /var/www/html/jobe; \
+    python3 /var/www/html/jobe/install --max_uid=500; \
+    chown -R ${APACHE_RUN_USER}:${APACHE_RUN_GROUP} /var/www/html; \
+    chmod +x /usr/local/bin/docker-entrypoint.sh; \
+    rm -rf /usr/share/icons /usr/share/doc/* /root/.cache; \
+    apt-get -y autoremove --purge; apt-get -y clean; rm -rf /var/lib/apt/lists/*
+
+EXPOSE 80
+
+HEALTHCHECK --interval=1m --timeout=2s \
+    CMD python3 /var/www/html/jobe/minimaltest.py || exit 1
+
+ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["/usr/sbin/apache2ctl", "-D", "FOREGROUND"]

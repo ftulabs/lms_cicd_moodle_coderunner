@@ -76,6 +76,20 @@ while the backend executes on SQLite.
 
 **Fix:** Remove `[jobe]` section from the native frpc config on the swarm leader. Only the Docker swarm service should own the `jobe.ftds.online` route.
 
+### [x] Migrate frp tunnels on DigitalOcean → Cloudflare Tunnel
+
+The DigitalOcean droplet is retired. `jobe.ftds.online` now goes CF edge →
+`cloudflared` (swarm service `tunnel`, on `jobe_net`) → `lb` → jobe. Config in
+`jobe/cloudflared.yml`; credentials stay out of git as the external swarm secret
+`cloudflared_creds`.
+
+Pinned to `protocol: http2`. The QUIC default (UDP 7844) flaps on the FTU LAN and
+produces a steady drip of `failed to dial to edge with quic: timeout`.
+
+**Do NOT** route Headscale (`tailnet.example.com`) through CF Tunnel — the edge
+strips `Upgrade: tailscale-control-protocol` and the noise handshake dies. That
+endpoint stays a direct A record (DNS-only/grey cloud).
+
 ## Backlog
 
 ### [ ] Add more `local_moopsext` functions
