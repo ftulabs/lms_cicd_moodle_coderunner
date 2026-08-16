@@ -4,8 +4,8 @@
 // Usage:
 //   sudo -u www-data php clone-course.php \
 //     --source=8 \
-//     --shortname="TIN313(2627-1)GD1.01" \
-//     --fullname="TIN313(2627-1)GD1.01 - CƠ SỞ DỮ LIỆU - Minh" \
+//     --shortname="CS101(2026-1)G1" \
+//     --fullname="CS101(2026-1)G1 - Databases" \
 //     [--categoryid=1] \
 //     [--startdate="2026-09-01"] \
 //     [--visible=1]
@@ -50,8 +50,8 @@ Optional:
 Example:
   sudo -u www-data php clone-course.php \\
     --source=8 \\
-    --shortname="TIN313(2627-1)GD1.01" \\
-    --fullname="TIN313(2627-1)GD1.01 - CƠ SỞ DỮ LIỆU - Minh" \\
+    --shortname="CS101(2026-1)G1" \\
+    --fullname="CS101(2026-1)G1 - Databases" \\
     --startdate="2026-09-01"
 
 EOL;

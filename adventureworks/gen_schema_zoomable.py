@@ -1,3 +1,4 @@
+from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -240,7 +241,7 @@ wrap.addEventListener('mousemove', e => {{
 </body>
 </html>"""
 
-with open('./adventureworks/schema_zoomable.html', 'w') as f:
+with open(str(Path(__file__).parent / 'schema_zoomable.html'), 'w') as f:
     f.write(html)
 
 print("Done: schema_zoomable.html")

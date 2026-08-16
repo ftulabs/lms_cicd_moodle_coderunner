@@ -9,8 +9,8 @@ import csv, os, re, sys
 from pathlib import Path
 from collections import defaultdict
 
-WORK = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("./moodle-coderunner/final_exams/work")
-OUT  = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("./moodle-coderunner/final_exams")
+WORK = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("final_exams/work")
+OUT  = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("final_exams")
 
 # Quiz metadata: raw sumgrades (denominator) and target grade (scale)
 # From the API data captured earlier

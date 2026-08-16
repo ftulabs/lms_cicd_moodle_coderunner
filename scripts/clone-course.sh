@@ -5,11 +5,11 @@
 #   ./clone-course.sh <source_id> <shortname> <fullname> [start_date] [category_id]
 #
 # Examples:
-#   # Clone "CƠ SỞ DỮ LIỆU" (id=8) for semester 2627-1
-#   ./clone-course.sh 8 "TIN313(2627-1)GD1.01" "TIN313(2627-1)GD1.01 - CƠ SỞ DỮ LIỆU - Minh" "2026-09-01"
+#   # Clone the databases course (id=8) into a new semester
+#   ./clone-course.sh 8 "CS101(2026-1)G1" "CS101(2026-1)G1 - Databases" "2026-09-01"
 #
-#   # Clone "LẬP TRÌNH PYTHON" (id=12) for semester 2627-1
-#   ./clone-course.sh 12 "TIN314(2627-1)GD1.01" "TIN314(2627-1)GD1.01 - LẬP TRÌNH PYTHON - Minh" "2026-09-01"
+#   # Clone the programming course (id=12) into a new semester
+#   ./clone-course.sh 12 "CS102(2026-1)G1" "CS102(2026-1)G1 - Programming" "2026-09-01"
 #
 # What gets cloned:  activities, quizzes, questions, resources, files
 # What gets excluded: students, grades, logs, completion data

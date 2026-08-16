@@ -1,10 +1,11 @@
+from pathlib import Path
 import xml.etree.ElementTree as ET
 import subprocess
 import re
 
-DB = "./adventureworks/AdventureWorksLT2019.db"
-INPUT_XML = "./adventureworks/backup_fixed.xml"
-OUTPUT_XML = "./adventureworks/backup_final.xml"
+DB = str(Path(__file__).parent / "AdventureWorksLT2019.db")
+INPUT_XML = str(Path(__file__).parent / "backup_fixed.xml")
+OUTPUT_XML = str(Path(__file__).parent / "backup_final.xml")
 
 def run_sql(sql):
     commands = f".mode column\n.headers on\n{sql.strip()}\n-- Test 1\n"

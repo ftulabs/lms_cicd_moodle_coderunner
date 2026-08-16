@@ -38,16 +38,16 @@ Deployment: `./scripts/deploy_moopsext.sh` (uploads, runs `admin/cli/upgrade.php
 ### [x] AI quiz converter (`mqc` CLI)
 Python package at `tools/moodle_quiz_converter/`:
 - **Extractors**: `python-docx`, `pypdf`, `pytesseract` (image OCR with `vie+eng`)
-- **Xavier client**: OpenAI-compatible HTTP client pointing at `http://<registry-host>:8888/v1` (Qwen3.5-35B-A3B)
+- **LLM client**: OpenAI-compatible HTTP client, endpoint from `LLM_BASE_URL`
 - **Pydantic models**: 6 question types (`multichoice`, `truefalse`, `shortanswer`, `numerical`, `essay`, `matching`) with per-type validators
-- **Self-correcting validation**: on Pydantic error, feeds the error back to Xavier for one retry
+- **Self-correcting validation**: on Pydantic error, feeds the error back to the LLM for one retry
 - **XML builder**: Moodle-spec XML with CDATA (UTF-8 safe for Vietnamese)
 - **Moodle client**: calls `local_moopsext_import_quiz_xml` over MCP
 - **CLI**: `mqc extract | convert | upload`
 
 Unit tests (`tests/test_xml_builder.py`) cover XML generation, validator rules, and Vietnamese text round-trip — all green.
 
-Live verification: sample SQL lecture text → Xavier → 7 validated questions → XML → imported as a live quiz on a test course (sumgrades=7, confirmed).
+Live verification: sample SQL lecture text → the LLM → 7 validated questions → XML → imported as a live quiz on a test course (sumgrades=7, confirmed).
 
 ### [x] Claude Code integration
 - `.claude/agents/quiz-converter.md` — proactive subagent handling dry-run + confirmation + upload + verification
@@ -74,7 +74,7 @@ while the backend executes on SQLite.
 - Native systemd frpc (`/etc/frp/frpc.toml`) — had `[jobe]` section pointing to `lb:80` but couldn't resolve `lb` (Docker overlay hostname)
 - Docker swarm frpc (`coderunner_tunnel`) — could resolve `lb` on overlay, but got "router config conflict"
 
-**Fix:** Remove `[jobe]` section from the native frpc config on the swarm leader. Only the Docker swarm service should own the `jobe.ftds.online` route.
+**Fix:** Remove the `[jobe]` section from any host-level tunnel client. Only the Docker swarm service should own `jobe.ftds.online` route.
 
 ### [x] Migrate frp tunnels on DigitalOcean → Cloudflare Tunnel
 
@@ -103,7 +103,7 @@ Ideas that follow the same recipe (write class → register → deploy):
 ### [ ] Expand `mqc` with more input sources
 - `.pptx` support via `python-pptx`
 - Scanned-PDF OCR fallback (detect low-text pages, run tesseract per page)
-- Vision model route for image-heavy worksheets (would require a multimodal model — Xavier is text-only today)
+- Vision model route for image-heavy worksheets (would require a multimodal model — the LLM is text-only today)
 
 ### [ ] Quiz-generation hints library
 Small library of domain-specific hint presets so the agent can pick the right style per course:
@@ -113,11 +113,10 @@ Small library of domain-specific hint presets so the agent can pick the right st
 
 ### [ ] Observability
 - Log every MCP call to a rotating file on the Moodle server for debugging
-- Add a `--verbose` flag to `mqc` that dumps the raw Xavier response alongside the XML
+- Add a `--verbose` flag to `mqc` that dumps the raw the LLM response alongside the XML
 
 ## Operational notes
 
 - The Moodle MCP service (id=3) has `restrictedusers=1` and `downloadfiles=1`. Adding new authorized users goes through the Moodle admin UI.
 - When adding a new external function, bump `local/moopsext/version.php` before running the deploy script — otherwise the upgrade step is a no-op and the new function won't appear in the database.
-- The cluster SSH jump host at `ftds.online:420` may occasionally refuse connections after long idle periods; reconnect with `ssh ftds` or wait a few seconds and retry.
-- Xavier's cluster proxy (`<registry-host>:8888`) does weighted round-robin between the Jetson (weight=5) and smaller workers (weight=2). For the quiz converter we prefer the Jetson path because Qwen3.5-35B produces cleaner structured JSON than the 2B worker model.
+- The LLM proxy does weighted round-robin across backends. Prefer the largest model for the quiz converter: it produces cleaner structured JSON.

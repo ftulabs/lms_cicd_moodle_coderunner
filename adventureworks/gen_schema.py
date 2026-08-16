@@ -1,3 +1,4 @@
+from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -150,6 +151,6 @@ for clr, lbl in [(PK_CLR,"PK  Primary Key"), (FK_CLR,"FK  Foreign Key"), (NRM_CL
 ax.set_title("AdventureWorksLT2019 — Database Schema", fontsize=15,
              fontweight="bold", pad=12, color="#1a3c5e")
 plt.tight_layout()
-plt.savefig("./adventureworks/schema.png", dpi=180,
+plt.savefig(str(Path(__file__).parent / "schema.png"), dpi=180,
             bbox_inches="tight", facecolor=fig.get_facecolor())
 print("Done")

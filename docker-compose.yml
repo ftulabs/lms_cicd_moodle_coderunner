@@ -1,25 +1,30 @@
 # Moodle CodeRunner (Jobe sandbox) — Docker Swarm stack
 #
 # Build & Deploy:
-#   docker build -f jobe/Dockerfile.ubuntu -t ${REGISTRY:-<registry-host>:5000}/jobe:latest jobe/
-#   docker push ${REGISTRY:-<registry-host>:5000}/jobe:latest
+#   docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobe:latest jobe/
+#   docker push $REGISTRY/jobe:latest
 #   docker stack deploy -c docker-compose.yml coderunner
 #
 # Build and push before deploying. The image moved from `jobe-sqlglot` to `jobe`
 # when the build stopped being "upstream plus sqlglot" and became its own thing;
 # a deploy against a registry that has not seen the new name will not schedule.
 #
-# CI publishes the same images to ghcr.io/ftulabs/jobe. The fleet still pulls
-# from the local registry: grading must not depend on internet reachability.
+# CI publishes the same images to GHCR. Mirror them into a registry on the same
+# network and pull from there: grading must not depend on internet reachability.
 #
 # Prerequisites:
 #   - Docker Swarm initialized
-#   - Nodes to exclude labeled: docker node update --label-add jobe.exclude=true <node-id>
+#   - REGISTRY set to your image registry (no default: an unset registry should
+#     fail loudly, not silently resolve to someone else's)
+#   - Nodes to exclude labeled: docker node update --label-add jobe.exclude=true <node>
+#   - The node hosting Moodle + the tunnel labeled for the load balancer, so the
+#     host port stays where Moodle expects it:
+#       docker node update --label-add coderunner.lb=true <node>
 #   - API keys as an external swarm secret `api_keys` (entrypoint reads it at boot)
 
 services:
   jobe:
-    image: ${REGISTRY:-<registry-host>:5000}/jobe:latest
+    image: ${REGISTRY:?set REGISTRY, e.g. registry.example:5000}/jobe:latest
     networks:
       - jobe_net
     deploy:
@@ -33,9 +38,10 @@ services:
       restart_policy:
         condition: on-failure
 
-  # Fallback: 2 replicas pinned to leader — survives when lab PCs reboot to Windows
+  # Fallback replicas on managers: lab PCs dual-boot, so the global service can
+  # drop to zero nodes. These keep a guaranteed pool alive.
   jobe-leader:
-    image: ${REGISTRY:-<registry-host>:5000}/jobe:latest
+    image: ${REGISTRY:?set REGISTRY, e.g. registry.example:5000}/jobe:latest
     networks:
       - jobe_net
     deploy:
@@ -51,13 +57,12 @@ services:
 
   lb:
     image: haproxy:2.8
-    # HOST-mode port 8079 (NOT ingress): the swarm ingress port-allocator is wedged
-    # (an ingress publish sticks tasks in "new"), and the external path already goes
-    # cloudflared -> http://lb:80 over the overlay. This host port exists for the
-    # INTERNAL Moodle -> jobe link: the Moodle KVM on leader's libvirt NAT reaches it
-    # at <vm-gateway>:8079 (its gateway = leader host), so CodeRunner's jobe_host is
-    # <vm-gateway>:8079 -- no Cloudflare hairpin for exam code execution.
-    # Pinned to leader so that host port stays where Moodle (and cloudflared) live.
+    # HOST-mode port (NOT ingress): the swarm ingress port-allocator wedges here
+    # (an ingress publish leaves tasks in "new"), and the public path already goes
+    # cloudflared -> http://lb:80 over the overlay. This host port serves the
+    # INTERNAL Moodle -> jobe link: Moodle runs in a VM and reaches the LB on its
+    # host's gateway address, so exam code execution never hairpins through
+    # Cloudflare. Pin it to the node where Moodle and cloudflared run.
     ports:
       - target: 80
         published: 8079
@@ -71,7 +76,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.hostname == leader
+          - node.labels.coderunner.lb == true
 
   # Public ingress via Cloudflare Tunnel (replaces the old frp -> DigitalOcean droplet).
   # On jobe_net so it resolves `lb` directly; the haproxy LB stays in the request path.
@@ -112,7 +117,7 @@ configs:
     file: ./jobe/cloudflared.yml
 
 secrets:
-  # Injected out-of-band: leader:/etc/cloudflared/<uuid>.json piped into
+  # Injected out-of-band: the tunnel credentials JSON piped into
   #   docker secret create cloudflared_creds -
   cloudflared_creds:
     external: true

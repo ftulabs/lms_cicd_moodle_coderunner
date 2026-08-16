@@ -7,10 +7,10 @@
  */
 
 // Method 1: Ask Docker Swarm for Jobe replicas via SSH
-// (Moodle VM can SSH to the swarm leader)
+// (Moodle VM can SSH to a swarm manager)
 function get_jobe_node_count() {
-    // Try docker service ls via SSH to swarm leader
-    $output = @shell_exec('ssh -o StrictHostKeyChecking=no -o ConnectTimeout=3 minh@<registry-host> "docker service ls --filter name=coderunner_jobe --format \"{{.Replicas}}\"" 2>/dev/null');
+    // Try docker service ls via SSH to a swarm manager
+    $output = @shell_exec('ssh -o StrictHostKeyChecking=no -o ConnectTimeout=3 ' . getenv('SWARM_SSH') . ' "docker service ls --filter name=coderunner_jobe --format \"{{.Replicas}}\"" 2>/dev/null');
     if ($output) {
         $total = 0;
         foreach (explode("\n", trim($output)) as $line) {
@@ -27,7 +27,7 @@ function get_jobe_node_count() {
     $ch_handles = [];
     $mh = curl_multi_init();
     for ($i = 0; $i < 30; $i++) {
-        $ch = curl_init('http://<registry-host>/jobe/index.php/restapi/languages');
+        $ch = curl_init(getenv('JOBE_URL') . '/jobe/index.php/restapi/languages');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 5,

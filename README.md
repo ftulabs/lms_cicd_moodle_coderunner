@@ -12,14 +12,14 @@ This repository contains three loosely-coupled layers:
 
 ```
 Students → ftds.online (DigitalOcean VPS, frps)
-              ├── ftds.online       → frpc tunnel → Swarm Leader → KVM VM (Moodle/Apache)
+              ├── ftds.online       → tunnel → swarm manager → VM (Moodle/Apache)
               │                                                      │
               │                                                      ├── webservice_mcp plugin
               │                                                      └── local_moopsext plugin
               │
-              └── jobe.ftds.online  → frpc tunnel (Docker) → HAProxy LB → Jobe instances (per swarm node)
+              └── jobe.ftds.online  → Cloudflare Tunnel → HAProxy LB → Jobe instances (per swarm node)
 
-Teacher (Claude Code) ──→ mqc CLI ──→ Xavier LLM (<registry-host>:8888) ──→ Pydantic ──→ Moodle XML
+Teacher (Claude Code) ──→ mqc CLI ──→ LLM endpoint ──→ Pydantic ──→ Moodle XML
                                                                                         │
                                                                                         ▼
                                                                        webservice_mcp (JSON-RPC 2.0)
@@ -30,21 +30,14 @@ Teacher (Claude Code) ──→ mqc CLI ──→ Xavier LLM (<registry-host>:88
 
 - **Jobe** — code execution sandbox with sqlglot (MySQL/T-SQL → SQLite transpiler), runs globally across all swarm nodes
 - **HAProxy** — load balancer with health checks (`inter 10s`, `fall 5`, `rise 2`)
-- **frpc tunnel** — Docker swarm service exposing the LB to Moodle via `jobe.ftds.online`
+- **cloudflared** — Docker swarm service exposing the LB publicly via `jobe.ftds.online`
 - **webservice_mcp** — third-party Moodle plugin exposing external functions over JSON-RPC 2.0
 - **local_moopsext** — our custom plugin with 8 external functions for clone/timeline/import/enrol/groups/announcements
-- **Xavier** — Jetson AGX running `Qwen3.5-35B-A3B`, OpenAI-compatible API behind a cluster nginx proxy
+- **LLM endpoint** — OpenAI-compatible API behind an internal proxy; set `LLM_BASE_URL`
 
-> **Tailnet addressability (added 2026-04-21):** all the LAN hosts referenced above (`<registry-host>`, `<llm-host>`, etc.) are also reachable via MagicDNS on the FTU Headscale tailnet (`https://tailnet.example.com`):
-> - `<registry-host>` → `<host>.tailnet` (server `x`)
-> - `<llm-host>` → `<llm>.tailnet` (Xavier LLM)
-> - `<worker-host>` → `<worker>.tailnet`
->
-> LAN IPs still work unchanged. Use the tailnet name when you're running off-LAN (home, CI) and want DNS-resilient addressing; use the LAN IP when you're inside b411 or on the WG hub for fastest throughput. `ftds.online` DNS sits on Cloudflare (moved from Squarespace). Public ingress for `jobe.ftds.online` is now a Cloudflare Tunnel, not frp — the DigitalOcean droplet is retired. See `jobe/README.md`.
-
-> **Important:** The `[jobe]` tunnel MUST only exist in the Docker swarm `coderunner_tunnel` service
-> (which can resolve `lb` on the overlay network). Do NOT add a `[jobe]` section to the native
-> frpc config at `/etc/frp/frpc.toml` on the swarm leader — it causes a "router config conflict".
+> **Important:** the public ingress for `jobe.ftds.online` is the Docker swarm `coderunner_tunnel`
+> service, which resolves `lb` on the overlay network. Only one client may claim the hostname; a
+> second one running on the host causes a routing conflict. See `jobe/README.md`.
 
 ## Quick Start
 
@@ -52,8 +45,8 @@ Teacher (Claude Code) ──→ mqc CLI ──→ Xavier LLM (<registry-host>:88
 
 ```bash
 # Build custom Jobe image with sqlglot
-docker build -t ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest ./jobe
-docker push ${REGISTRY:-<registry-host>:5000}/jobe-sqlglot:latest
+docker build -f jobe/Dockerfile.ubuntu -t $REGISTRY/jobe:latest jobe/
+docker push $REGISTRY/jobe:latest
 
 # Deploy Swarm stack
 docker stack deploy -c docker-compose.yml coderunner
@@ -148,8 +141,8 @@ Run without arguments to list available courses. Requires SSH access to `ftds_mo
 **Example:**
 ```bash
 # Clone CSDL for semester 2627-1
-./scripts/clone-course.sh 8 "TIN313(2627-1)GD1.01" \
-  "TIN313(2627-1)GD1.01 - CƠ SỞ DỮ LIỆU - Minh" "2026-09-01"
+./scripts/clone-course.sh 8 "CS101(2026-1)G1" \
+  "CS101(2026-1)G1 - Databases" "2026-09-01"
 ```
 
 **What gets cloned:** activities, quizzes, questions, resources, files, question bank
@@ -158,7 +151,7 @@ Run without arguments to list available courses. Requires SSH access to `ftds_mo
 ### Clone a course (via MCP, from Claude Code)
 
 ```
-"Clone course 8 for next semester starting 2026-09-07, call it TIN313(2627-1)GD1.01"
+"Clone course 8 for next semester starting 2026-09-07, call it CS101(2026-1)G1"
 ```
 
 The `moodle-ops` skill (`.claude/skills/moodle-ops/SKILL.md`) walks Claude through the full workflow: resolve source, call `clone_course`, call `set_timeline`, verify with `list_activities`.
@@ -170,7 +163,7 @@ The `moodle-ops` skill (`.claude/skills/moodle-ops/SKILL.md`) walks Claude throu
 ./scripts/deploy_export_grades.sh
 ```
 
-Produces `final_exams/{TIN313_CSDL,TIN314_Python}_Grades.zip` containing:
+Produces `final_exams/{course}_Grades.zip` containing:
 - `_All_Students.csv` — full gradebook
 - `K60.csv`, `K61.csv`, `K62.FTU.csv`, `K63.FTU.csv` — per-class grade sheets
 - `<userid>_<Name>/grades.csv` — per-student grade card
@@ -190,7 +183,7 @@ teacher files (docx/pdf/txt/png/jpg)
 extractors    (python-docx, pypdf, pytesseract OCR)
      │
      ▼
-xavier_client → Xavier Qwen3.5-35B-A3B (cluster proxy with bearer auth)
+llm_client → OpenAI-compatible LLM (proxy with bearer auth)
      │
      ▼
 Pydantic QuizBundle (self-correcting retry on validation error)
@@ -218,7 +211,7 @@ sudo apt-get install tesseract-ocr tesseract-ocr-vie   # for image OCR (optional
 
 ```bash
 # Xavier — cluster nginx proxy (load balanced across Jetson + workers)
-export XAVIER_BASE_URL="http://<registry-host>:8888/v1"
+export LLM_BASE_URL="http://<llm-proxy>/v1"
 export XAVIER_API_KEY="910jqka2345678"
 export XAVIER_MODEL="Qwen3.5-35B-A3B"
 
@@ -312,7 +305,7 @@ Tables use `SalesLT_` prefix (e.g. `SELECT * FROM SalesLT_Product;`).
 │   │   ├── __init__.py
 │   │   ├── cli.py                      # `mqc` command entry point
 │   │   ├── extractors.py               # docx/pdf/txt/image text extraction
-│   │   ├── xavier_client.py            # OpenAI client → Xavier
+│   │   ├── llm_client.py            # OpenAI-compatible client
 │   │   ├── models.py                   # Pydantic QuizBundle + question types
 │   │   ├── xml_builder.py              # Moodle XML builder
 │   │   └── moodle_client.py            # Thin MCP webservice client
@@ -371,7 +364,7 @@ Any new Moodle operation follows the same recipe:
 
 1. Add a Pydantic model in `tools/moodle_quiz_converter/src/mqc/models.py`
 2. Add a renderer function in `xml_builder.py` (if the new type emits different XML)
-3. If the LLM needs guidance on when to use it, extend the system prompt in `xavier_client.py`
+3. If the LLM needs guidance on when to use it, extend the system prompt in `llm_client.py`
 4. Add a unit test in `tools/moodle_quiz_converter/tests/`
 5. Run `cd tools/moodle_quiz_converter && .venv/bin/python -m pytest`
 
