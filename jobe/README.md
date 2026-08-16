@@ -155,7 +155,29 @@ sqlglot and the sqlite3 CLI and diffs against the expected output stored in the
 question bank, byte for byte. SQL is >99% of usage and is graded on exact text,
 so this is the test that actually protects grades. Both run in CI on both bases.
 
-Note both bases currently pass it despite shipping different sqlite3 releases
+`stress-test.py <image> <db>` ramps concurrency against the same SQL workload.
+
+Measured per container, 24-thread host:
+
+| concurrency | req/s | p50 | p95 |
+|---|---|---|---|
+| 1 | 2.4 | 0.42s | 0.44s |
+| 8 | 19.2 | 0.41s | 0.45s |
+| 16 | 30.3 | 0.42s | 0.74s |
+| 24 | 33.3 | 0.48s | 1.42s |
+| 32 | 31.9 | 0.45s | 1.49s |
+| 128 | 28.8 | 1.93s | 3.92s |
+
+Throughput saturates near 16–24 concurrent at roughly 33 req/s; past that,
+latency grows and throughput does not. **Jobe queues rather than rejecting** —
+zero overload responses and zero errors all the way to 128 concurrent, so the
+capacity signal is latency, never a sandbox error the student can see. Alpine
+tracks Ubuntu within about 5%.
+
+`jobe_max_users` is 16, below the host's 24 threads. Raising it buys little:
+24 concurrent already yields only ~10% more throughput than 16.
+
+Note both bases pass the SQL regression despite shipping different sqlite3 releases
 (3.45 vs 3.48). That is one query, not a proof: `.mode column` widths and header
 rules are formatting decisions that can shift between releases. Widen this test
 before trusting a base bump.
