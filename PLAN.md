@@ -35,24 +35,8 @@ Installed at `/var/www/html/moodle/local/moopsext/` with 8 functions registered 
 
 Deployment: `./scripts/deploy_moopsext.sh` (uploads, runs `admin/cli/upgrade.php`, registers with MCP service, runs a smoke test on course 8).
 
-### [x] AI quiz converter (`mqc` CLI)
-Python package at `tools/moodle_quiz_converter/`:
-- **Extractors**: `python-docx`, `pypdf`, `pytesseract` (image OCR with `vie+eng`)
-- **LLM client**: OpenAI-compatible HTTP client, endpoint from `LLM_BASE_URL`
-- **Pydantic models**: 6 question types (`multichoice`, `truefalse`, `shortanswer`, `numerical`, `essay`, `matching`) with per-type validators
-- **Self-correcting validation**: on Pydantic error, feeds the error back to the LLM for one retry
-- **XML builder**: Moodle-spec XML with CDATA (UTF-8 safe for Vietnamese)
-- **Moodle client**: calls `local_moopsext_import_quiz_xml` over MCP
-- **CLI**: `mqc extract | convert | upload`
-
-Unit tests (`tests/test_xml_builder.py`) cover XML generation, validator rules, and Vietnamese text round-trip — all green.
-
-Live verification: sample SQL lecture text → the LLM → 7 validated questions → XML → imported as a live quiz on a test course (sumgrades=7, confirmed).
-
 ### [x] Claude Code integration
-- `.claude/agents/quiz-converter.md` — proactive subagent handling dry-run + confirmation + upload + verification
 - `.claude/skills/moodle-ops/SKILL.md` — orchestration for course operations (clone, shift, timeline, list, enrol, groups, broadcast)
-- `.claude/skills/moodle-quiz-converter/SKILL.md` — delegates to the quiz-converter agent
 
 ## Standing infrastructure items
 
@@ -64,31 +48,31 @@ while the backend executes on SQLite.
 **Implementation:**
 - Custom Jobe Docker image (`jobe/Dockerfile`) with sqlglot pre-installed
 - CodeRunner template transpiles student SQL via `sqlglot.transpile(sql, read="tsql", write="sqlite")`
-- HAProxy LB + frpc tunnel exposing `jobe.ftds.online`
+- HAProxy LB + Cloudflare Tunnel exposing `jobe.ftds.online`
 
-### [x] frpc tunnel conflict resolution
+### [x] Tunnel hostname conflict
 
 **Symptom:** "Error from the sandbox [jobesandbox]: Unexpected error while executing your code"
 
-**Root cause:** Two frpc clients both claimed `jobe.ftds.online` on the frps server:
-- Native systemd frpc (`/etc/frp/frpc.toml`) — had `[jobe]` section pointing to `lb:80` but couldn't resolve `lb` (Docker overlay hostname)
-- Docker swarm frpc (`coderunner_tunnel`) — could resolve `lb` on overlay, but got "router config conflict"
+**Root cause:** two tunnel clients both claimed `jobe.ftds.online`:
+- A host-level client — pointed at `lb:80` but could not resolve `lb`, which only exists on the Docker overlay
+- The swarm service (`coderunner_tunnel`) — could resolve `lb`, but lost the hostname to the other client
 
 **Fix:** Remove the `[jobe]` section from any host-level tunnel client. Only the Docker swarm service should own `jobe.ftds.online` route.
 
-### [x] Migrate frp tunnels on DigitalOcean → Cloudflare Tunnel
+### [x] Public ingress moved to Cloudflare Tunnel
 
-The DigitalOcean droplet is retired. `jobe.ftds.online` now goes CF edge →
-`cloudflared` (swarm service `tunnel`, on `jobe_net`) → `lb` → jobe. Config in
-`jobe/cloudflared.yml`; credentials stay out of git as the external swarm secret
-`cloudflared_creds`.
+The previous frp relay and its VPS are gone. `jobe.ftds.online` now goes
+CF edge -> `cloudflared` (swarm service `tunnel`, on `jobe_net`) -> `lb` -> jobe.
+Config in `jobe/cloudflared.yml`; credentials stay out of git as the external
+swarm secret `cloudflared_creds`.
 
-Pinned to `protocol: http2`. The QUIC default (UDP 7844) flaps on the FTU LAN and
-produces a steady drip of `failed to dial to edge with quic: timeout`.
+Pinned to `protocol: http2`. The QUIC default (UDP 7844) flaps on links that
+throttle UDP and produces a steady drip of `failed to dial to edge with quic`.
 
-**Do NOT** route Headscale (`tailnet.example.com`) through CF Tunnel — the edge
-strips `Upgrade: tailscale-control-protocol` and the noise handshake dies. That
-endpoint stays a direct A record (DNS-only/grey cloud).
+**Do NOT** route a tailnet control plane through this tunnel — the edge strips
+`Upgrade: tailscale-control-protocol` and the handshake dies. That endpoint
+stays a direct A record.
 
 ## Backlog
 
@@ -100,20 +84,8 @@ Ideas that follow the same recipe (write class → register → deploy):
 - `activity_completion_report` — per-student activity completion matrix for a course
 - `bulk_reset_attempts` — clear quiz attempts for a user list (e.g. after a server-side issue)
 
-### [ ] Expand `mqc` with more input sources
-- `.pptx` support via `python-pptx`
-- Scanned-PDF OCR fallback (detect low-text pages, run tesseract per page)
-- Vision model route for image-heavy worksheets (would require a multimodal model — the LLM is text-only today)
-
-### [ ] Quiz-generation hints library
-Small library of domain-specific hint presets so the agent can pick the right style per course:
-- `--preset sql` — emphasise correct SQL syntax, mix shortanswer + multichoice
-- `--preset python` — code completion questions, emphasise edge cases
-- `--preset db-theory` — matching + multichoice for definitions
-
 ### [ ] Observability
 - Log every MCP call to a rotating file on the Moodle server for debugging
-- Add a `--verbose` flag to `mqc` that dumps the raw the LLM response alongside the XML
 
 ## Operational notes
 
