@@ -25,7 +25,8 @@ data:
         hash-type consistent
         option httpchk GET /jobe/index.php/restapi/languages
         http-check expect status 200
-        server-template jobe 16 jobe:80 check inter 10s fall 3 rise 2 resolvers kube init-addr last,none
+        # haproxy's resolver ignores resolv.conf search domains: resolve the FQDN.
+        server-template jobe 16 "${JOBE_FQDN}:80" check inter 10s fall 3 rise 2 resolvers kube init-addr last,none
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -40,6 +41,10 @@ spec:
       containers:
         - name: haproxy
           image: haproxy:2.8
+          env:
+            - name: POD_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - {name: JOBE_FQDN, value: "jobe.$(POD_NAMESPACE).svc.cluster.local"}
           ports: [{containerPort: 8080}]
           resources:
             requests: {cpu: 100m, memory: 128Mi}
