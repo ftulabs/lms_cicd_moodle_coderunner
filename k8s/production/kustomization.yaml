@@ -1,0 +1,25 @@
+# Production coderunner. Moodle's jobe_host stays http://<jobe-host>:8079; leader
+# forwards that to this cluster's jobe-lb on node port 18079 (see lms_cicd_moodle_site
+# clusters/moodle-k3s). Out-of-band Secret in this namespace: ghcr-pull.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: coderunner
+resources:
+  - namespace.yaml
+  - ../base
+  - jobe-lb-service.yaml
+images:
+  # The exact image production graded with on leader (<registry>/jobe-sqlglot:latest,
+  # image id 77a46db4371f), copied to GHCR unchanged.
+  - name: ghcr.io/ftulabs/jobeinabox
+    newName: ghcr.io/ftulabs/jobe-sqlglot
+    newTag: prod-20260917-77a46db4371f
+replicas:
+  - name: jobe
+    count: 6
+patches:
+  - target: {kind: Deployment, name: jobe}
+    patch: |
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value: {requests: {cpu: "2", memory: 1Gi}, limits: {memory: 2Gi}}
