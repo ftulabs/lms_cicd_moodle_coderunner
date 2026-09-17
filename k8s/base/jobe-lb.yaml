@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jobe-lb
+data:
+  haproxy.cfg: |
+    global
+        log stdout format raw local0 notice
+    resolvers kube
+        parse-resolv-conf
+        hold valid 300s
+    defaults
+        mode http
+        log global
+        timeout connect 5s
+        timeout client 180s
+        timeout server 180s
+    frontend http_front
+        bind *:8080
+        default_backend jobe_nodes
+    backend jobe_nodes
+        # CodeRunner PUTs files then POSTs the run under one job id; both must land
+        # on the same jobe, so hash on the header (consistent, to survive pod churn).
+        balance hdr(X-CodeRunner-Job-Id)
+        hash-type consistent
+        option httpchk GET /jobe/index.php/restapi/languages
+        http-check expect status 200
+        server-template jobe 16 jobe:80 check inter 10s fall 3 rise 2 resolvers kube init-addr last,none
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jobe-lb
+spec:
+  replicas: 1   # one hash ring view
+  selector: {matchLabels: {app: jobe-lb}}
+  template:
+    metadata: {labels: {app: jobe-lb}}
+    spec:
+      containers:
+        - name: haproxy
+          image: haproxy:2.8
+          ports: [{containerPort: 8080}]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          readinessProbe:
+            tcpSocket: {port: 8080}
+            periodSeconds: 5
+          volumeMounts: [{name: cfg, mountPath: /usr/local/etc/haproxy}]
+      volumes:
+        - name: cfg
+          configMap: {name: jobe-lb}
