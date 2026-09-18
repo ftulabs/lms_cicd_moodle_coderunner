@@ -1,6 +1,6 @@
 # Staging coderunner. Moodle reaches jobe-lb at <node tailnet IP>:8079, the same shape
 # as production's <jobe-host>:8079 (Moodle's curl blocklist covers the 10.43/16
-# service range). Out-of-band Secret in this namespace: ghcr-pull.
+# service range).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: coderunner-staging
