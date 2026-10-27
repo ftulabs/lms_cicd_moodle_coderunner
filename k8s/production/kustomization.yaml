@@ -10,10 +10,10 @@ resources:
   - jobe-lb-service.yaml
 images:
   # The exact image production graded with on leader (<registry>/jobe-sqlglot:latest,
-  # image id 77a46db4371f), copied to GHCR unchanged.
+  # image id 77a46db4371f, GHCR jobe-sqlglot:prod-20260917-77a46db4371f) plus the
+  # security layer from main's jobe/Dockerfile.prod-patch: PHP and ca-certificates only.
   - name: ghcr.io/ftulabs/jobeinabox
-    newName: ghcr.io/ftulabs/jobe-sqlglot
-    newTag: prod-20260917-77a46db4371f
+    newTag: prod-77a46db-sec-b8e9797
 replicas:
   - name: jobe
     count: 6
