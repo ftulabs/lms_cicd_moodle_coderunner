@@ -10,4 +10,4 @@ resources:
   - jobe-lb-service.yaml
 images:
   - name: ghcr.io/ftulabs/jobeinabox
-    newTag: ubuntu-94d958c   # the build production's swarm jobe runs (stacks/jobe.yml)
+    newTag: ubuntu-b8e9797   # Dockerfile.ubuntu rebuilt 2026-10-27 with PHP .13 + current CAs
