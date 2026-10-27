@@ -15,6 +15,11 @@ on:
   pull_request:
     paths: ['jobe/**', '.github/workflows/jobeinabox.yml']
   workflow_dispatch:
+    inputs:
+      no_cache:
+        description: Rebuild every layer (picks up distro security updates)
+        type: boolean
+        default: false
 
 env:
   REGISTRY: ghcr.io
@@ -42,6 +47,8 @@ jobs:
           file: jobe/Dockerfile.${{ matrix.base }}
           tags: jobeinabox:${{ matrix.base }}
           load: true
+          pull: true
+          no-cache: ${{ inputs.no_cache == true }}
           cache-from: type=gha,scope=${{ matrix.base }}
           cache-to: type=gha,scope=${{ matrix.base }},mode=max
 

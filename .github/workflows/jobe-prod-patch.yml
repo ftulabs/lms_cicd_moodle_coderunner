@@ -1,0 +1,72 @@
+# Build the security patch layer over the frozen production image, prove it
+# still grades, publish it. See jobe/Dockerfile.prod-patch for why production is
+# patched in place instead of rebuilt.
+#
+# Pull requests build and test but do not publish. Only main publishes.
+# Production picks the tag up by hand: lms-4.4, k8s/production/kustomization.yaml.
+
+name: jobe-prod-patch
+
+on:
+  push:
+    branches: [main]
+    paths: ['jobe/Dockerfile.prod-patch', '.github/workflows/jobe-prod-patch.yml']
+  pull_request:
+    paths: ['jobe/Dockerfile.prod-patch', '.github/workflows/jobe-prod-patch.yml']
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/jobeinabox
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # No cache: the base is pinned, so a cached apt layer would keep serving
+      # whatever was current the first time this built.
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: jobe
+          file: jobe/Dockerfile.prod-patch
+          tags: jobe:prod-patch
+          load: true
+          no-cache: true
+
+      - name: Patched versions
+        run: |
+          docker run --rm jobe:prod-patch dpkg-query -W -f='${Package} ${Version}\n' \
+            libapache2-mod-php8.3 php8.3-common ca-certificates | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test
+        run: |
+          chmod +x jobe/smoke-test.sh
+          ./jobe/smoke-test.sh jobe:prod-patch
+
+      - name: Test cases
+        run: |
+          chmod +x jobe/run-tests.py
+          ./jobe/run-tests.py jobe:prod-patch
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        if: github.event_name != 'pull_request'
+        run: |
+          tag="$IMAGE:prod-77a46db-sec-${GITHUB_SHA::7}"
+          docker tag jobe:prod-patch "$tag"
+          docker push "$tag"
+          echo "### pushed \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
