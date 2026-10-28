@@ -1,0 +1,272 @@
+<?php
+// This file defines external functions (MCP tools) exposed by this plugin.
+defined('MOODLE_INTERNAL') || die();
+
+$functions = [
+    'local_moopsext_clone_course' => [
+        'classname'   => \local_moopsext\external\clone_course::class,
+        'methodname'  => 'execute',
+        'description' => 'Clone a Moodle course without students, grades, or logs. Optionally schedule start date.',
+        'type'        => 'write',
+        'capabilities'=> 'moodle/course:create,moodle/backup:backupcourse,moodle/restore:restorecourse',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_shift_dates' => [
+        'classname'   => \local_moopsext\external\shift_dates::class,
+        'methodname'  => 'execute',
+        'description' => 'Shift all activity dates (quizzes, assignments, sections) in a course by an offset in days.',
+        'type'        => 'write',
+        'capabilities'=> 'moodle/course:update',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_list_activities' => [
+        'classname'   => \local_moopsext\external\list_activities::class,
+        'methodname'  => 'execute',
+        'description' => 'List all date-bearing activities in a course with their current schedule.',
+        'type'        => 'read',
+        'capabilities'=> 'moodle/course:view',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_set_timeline' => [
+        'classname'   => \local_moopsext\external\set_timeline::class,
+        'methodname'  => 'execute',
+        'description' => 'Set an automatic weekly timeline: distribute activities across weeks starting from a given date.',
+        'type'        => 'write',
+        'capabilities'=> 'moodle/course:update',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_import_quiz_xml' => [
+        'classname'   => \local_moopsext\external\import_quiz_xml::class,
+        'methodname'  => 'execute',
+        'description' => 'Import Moodle Question XML into a course question bank; optionally create a new quiz containing those questions.',
+        'type'        => 'write',
+        'capabilities'=> 'moodle/question:add,mod/quiz:addinstance',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_enroll_users' => [
+        'classname'   => \local_moopsext\external\enroll_users::class,
+        'methodname'  => 'execute',
+        'description' => 'Bulk-enrol users into a course by email / username / user id.',
+        'type'        => 'write',
+        'capabilities'=> 'enrol/manual:enrol',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_generate_groups' => [
+        'classname'   => \local_moopsext\external\generate_groups::class,
+        'methodname'  => 'execute',
+        'description' => 'Auto-generate N groups from enrolled students.',
+        'type'        => 'write',
+        'capabilities'=> 'moodle/course:managegroups',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_broadcast_announcement' => [
+        'classname'   => \local_moopsext\external\broadcast_announcement::class,
+        'methodname'  => 'execute',
+        'description' => 'Post an announcement to the news forum of one or multiple courses.',
+        'type'        => 'write',
+        'capabilities'=> 'mod/forum:addnews',
+        'ajax'        => true,
+        'services'    => [],
+    ],
+
+    'local_moopsext_list_templates' => [
+        'classname'   => \local_moopsext\external\list_templates::class,
+        'methodname'  => 'execute',
+        'description' => 'List course templates (courses with idnumber "template:*") teachers may create courses from.',
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_request_course_from_template' => [
+        'classname'   => \local_moopsext\external\request_course_from_template::class,
+        'methodname'  => 'execute',
+        'description' => 'Preview (dryrun) or queue a new hidden course cloned from a template for a teacher, with term schedule, drip release, quiz dates, self-enrol key and the teacher enrolled.',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_clone_status' => [
+        'classname'   => \local_moopsext\external\clone_status::class,
+        'methodname'  => 'execute',
+        'description' => "Status and log of a teacher's new-course-from-template jobs.",
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+    'local_moopsext_list_my_courses' => [
+        'classname'   => \local_moopsext\external\list_my_courses::class,
+        'methodname'  => 'execute',
+        'description' => 'Courses the teacher can manage with the assistant.',
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_course_overview' => [
+        'classname'   => \local_moopsext\external\course_overview::class,
+        'methodname'  => 'execute',
+        'description' => 'Question bank categories, Midterm/Final exam quizzes and grade items of one course.',
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_build_exam' => [
+        'classname'   => \local_moopsext\external\build_exam::class,
+        'methodname'  => 'execute',
+        'description' => 'Preview or create an exam drawn from the question bank with all FTDS exam rules (1 attempt, SEB, shuffle, 10 free coding checks).',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_validate_exam' => [
+        'classname'   => \local_moopsext\external\validate_exam::class,
+        'methodname'  => 'execute',
+        'description' => 'Check every question of an exam quiz; run coding reference answers on Jobe.',
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_export_exam_docx' => [
+        'classname'   => \local_moopsext\external\export_exam_docx::class,
+        'methodname'  => 'execute',
+        'description' => 'Final exam paper + answer key as .docx in the FTU format.',
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_archive_final_exam' => [
+        'classname'   => \local_moopsext\external\archive_final_exam::class,
+        'methodname'  => 'execute',
+        'description' => 'Preview or queue the Google Drive archive of a final exam (docx + every student\'s answers).',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_export_grade_sheet' => [
+        'classname'   => \local_moopsext\external\export_grade_sheet::class,
+        'methodname'  => 'execute',
+        'description' => 'Grade sheet in the Phòng QLĐT layout from teacher formulas over grade items (xlsx + csv).',
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_import_students' => [
+        'classname'   => \local_moopsext\external\import_students::class,
+        'methodname'  => 'execute',
+        'description' => 'Preview or import a class list into a course the teacher teaches: MSSV-login accounts (default password, forced change), Google accounts converted, all enrolled as students.',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+    'local_moopsext_course_contents' => [
+        'classname'   => \local_moopsext\external\course_contents::class,
+        'methodname'  => 'execute',
+        'description' => 'Sections and activities of a course (teacher assistant)',
+        'type'        => 'read',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+    'local_moopsext_copy_materials' => [
+        'classname'   => \local_moopsext\external\copy_materials::class,
+        'methodname'  => 'execute',
+        'description' => 'Copy activities/resources from another course (teacher assistant)',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+    'local_moopsext_upload_file' => [
+        'classname'   => \local_moopsext\external\upload_file::class,
+        'methodname'  => 'execute',
+        'description' => 'Upload one chunk of a file for add_files (teacher assistant)',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+    'local_moopsext_add_files' => [
+        'classname'   => \local_moopsext\external\add_files::class,
+        'methodname'  => 'execute',
+        'description' => 'Add uploaded files as resources to a course section (teacher assistant)',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+    'local_moopsext_delete_quiz' => [
+        'classname'   => \local_moopsext\external\delete_quiz::class,
+        'methodname'  => 'execute',
+        'description' => 'Preview or delete a quiz (no student attempts) of a course the teacher teaches; goes to the recycle bin.',
+        'type'        => 'write',
+        'capabilities'=> 'local/moopsext:createfromtemplate',
+        'ajax'        => false,
+        'services'    => [],
+    ],
+
+];
+
+// Dedicated service for the Open WebUI course assistant. Restricted to authorised users
+// (the owui_coursebot account) and limited to the teacher-assistant functions.
+$services = [
+    'OWUI course creator' => [
+        'shortname'       => 'moopsext_owui',
+        'functions'       => [
+            'local_moopsext_list_templates',
+            'local_moopsext_request_course_from_template',
+            'local_moopsext_clone_status',
+            'local_moopsext_list_my_courses',
+            'local_moopsext_course_overview',
+            'local_moopsext_build_exam',
+            'local_moopsext_validate_exam',
+            'local_moopsext_export_exam_docx',
+            'local_moopsext_archive_final_exam',
+            'local_moopsext_export_grade_sheet',
+            'local_moopsext_delete_quiz',
+            'local_moopsext_import_students',
+            'local_moopsext_course_contents',
+            'local_moopsext_copy_materials',
+            'local_moopsext_upload_file',
+            'local_moopsext_add_files',
+        ],
+        'requiredcapability' => 'local/moopsext:createfromtemplate',
+        'restrictedusers' => 1,
+        'enabled'         => 1,
+        'downloadfiles'   => 0,
+        'uploadfiles'     => 0,
+    ],
+];
