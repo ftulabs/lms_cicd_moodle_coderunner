@@ -1,0 +1,53 @@
+import io as __io
+from contextlib import redirect_stdout as __redirect_stdout
+
+__student_source = """{{ STUDENT_ANSWER | e('py') }}"""
+__CONTINUATIONS = ('else', 'elif', 'except', 'finally', ')', ']', '}')
+
+
+def __compiles(src):
+    try:
+        compile(src, '<student_answer>', 'exec')
+        return True
+    except SyntaxError:
+        return False
+
+
+def __blocks(lines):
+    """Split the answer into top-level blocks that compile; lines that never compile are skipped,
+    so one broken line only costs the sub-questions that depend on it."""
+    i, n = 0, len(lines)
+    while i < n:
+        if not lines[i].strip():
+            i += 1
+            continue
+        for j in range(i + 1, n + 1):
+            if j < n:
+                nxt = lines[j]
+                if not nxt.strip() or nxt[0] in ' \t' or nxt.lstrip().startswith(__CONTINUATIONS):
+                    continue
+            if __compiles('\n'.join(lines[i:j])):
+                yield '\n'.join(lines[i:j])
+                i = j
+                break
+        else:
+            if __compiles(lines[i]):
+                yield lines[i]
+            i += 1
+
+
+__captured_output = __io.StringIO()
+with __redirect_stdout(__captured_output):
+    for __block in __blocks(__student_source.splitlines()):
+        try:
+            exec(compile(__block, '<student_answer>', 'exec'), globals())
+        except BaseException:
+            pass
+_out = __captured_output.getvalue()
+
+# A test that errors (e.g. df has no 'size' column) fails only itself; an uncaught error
+# here would make CodeRunner abort every remaining test.
+try:
+    exec(compile("""{{ TEST.testcode | e('py') }}""", '<test>', 'exec'), globals())
+except Exception as __test_error:
+    print('Sai: lỗi khi kiểm tra (%s: %s)' % (type(__test_error).__name__, __test_error))

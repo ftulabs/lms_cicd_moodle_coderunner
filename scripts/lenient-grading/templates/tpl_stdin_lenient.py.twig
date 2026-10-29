@@ -1,0 +1,54 @@
+import builtins as __builtins
+import io as __io
+import json as __json
+import math as __math
+import re as __re
+import sys as __sys
+import traceback as __traceback
+import unicodedata as __unicodedata
+
+# Lenient per-test grader: input() prompts are not graded, and output is compared
+# ignoring diacritics, case, spacing and punctuation; numbers compare by value.
+__real_input = __builtins.input
+
+
+def __quiet_input(*args, **kwargs):
+    return __real_input()
+
+
+__builtins.input = __quiet_input
+
+
+def __tokens(text):
+    text = __unicodedata.normalize('NFD', text.replace('đ', 'd').replace('Đ', 'D'))
+    text = ''.join(ch for ch in text if __unicodedata.category(ch) != 'Mn').lower()
+    return __re.findall(r'-?\d+(?:\.\d+)?(?:e[-+]?\d+)?|[a-z]+', text)
+
+
+def __same(got, expected):
+    if got == expected:
+        return True
+    try:
+        return __math.isclose(float(got), float(expected), rel_tol=1e-6, abs_tol=1e-9)
+    except ValueError:
+        return False
+
+
+__buffer = __io.StringIO()
+__old_stdout = __sys.stdout
+__sys.stdout = __buffer
+__error = ''
+try:
+    exec(compile("""{{ STUDENT_ANSWER | e('py') }}""", 'answer.py', 'exec'), {'__name__': '__main__'})
+except SystemExit:
+    pass
+except BaseException:
+    __error = '***Run error***\n' + ''.join(__traceback.format_exception_only(*__sys.exc_info()[:2]))
+finally:
+    __sys.stdout = __old_stdout
+
+__got = __buffer.getvalue()
+__got_tokens = __tokens(__got)
+__expected_tokens = __tokens("""{{ TEST.expected | e('py') }}""")
+__ok = len(__got_tokens) == len(__expected_tokens) and all(map(__same, __got_tokens, __expected_tokens))
+print(__json.dumps({'fraction': 1.0 if __ok else 0.0, 'got': __got + __error}))

@@ -1,0 +1,102 @@
+import builtins as __builtins
+import io as __io
+import json as __json
+import math as __math
+import re as __re
+import sys as __sys
+import traceback as __traceback
+import unicodedata as __unicodedata
+
+# FTDS lenient python3 prototype (per-test TemplateGrader).
+# Output is compared ignoring Vietnamese diacritics, case, spacing and punctuation
+# (brackets still count); numbers compare by value. Output may include or omit
+# the input() prompt text - either way is accepted.
+
+
+class __Tee:
+    """Send program output to both capture buffers."""
+
+    encoding = 'utf-8'
+
+    def __init__(self, *streams):
+        self.streams = streams
+
+    def write(self, text):
+        for stream in self.streams:
+            stream.write(text)
+        return len(text)
+
+    def flush(self):
+        pass
+
+    def isatty(self):
+        return False
+
+
+__plain = __io.StringIO()  # output without input() prompts
+__full = __io.StringIO()   # output with prompts, as a terminal would show it
+__real_input = __builtins.input
+
+
+def __input(prompt=''):
+    __full.write(str(prompt))
+    return __real_input()
+
+
+def __tokens(text):
+    text = __unicodedata.normalize('NFD', text.replace('đ', 'd').replace('Đ', 'D'))
+    text = ''.join(ch for ch in text if __unicodedata.category(ch) != 'Mn').lower()
+    return __re.findall(r'-?\d+(?:\.\d+)?(?:e[-+]?\d+)?|[a-z]+|[\[\](){}]', text)
+
+
+def __same(got, expected):
+    if got == expected:
+        return True
+    try:
+        return __math.isclose(float(got), float(expected), rel_tol=1e-6, abs_tol=1e-9)
+    except ValueError:
+        return False
+
+
+def __match(got, expected):
+    got_tokens, expected_tokens = __tokens(got), __tokens(expected)
+    return len(got_tokens) == len(expected_tokens) and all(map(__same, got_tokens, expected_tokens))
+
+
+__builtins.input = __input
+__old_stdout = __sys.stdout
+__sys.stdout = __Tee(__plain, __full)
+__error = ''
+__globals = {'__name__': '__main__', '__student_answer__': """{{ STUDENT_ANSWER | e('py') }}"""}
+__testcode = """{{ TEST.testcode | e('py') }}"""
+__answer_end = (0, 0)  # buffer positions where the test code's own output starts
+try:
+    exec(compile(__globals['__student_answer__'], 'answer.py', 'exec'), __globals)
+    if {{ QUESTION.parameters.discard_answer_output | default(false) ? 'True' : 'False' }}:
+        # Question parameter: only the test code's output is graded, not the answer's own prints.
+        for __stream in (__plain, __full):
+            __stream.seek(0)
+            __stream.truncate()
+    __answer_end = (len(__plain.getvalue()), len(__full.getvalue()))
+    exec(compile(__testcode, 'test.py', 'exec'), __globals)
+except SystemExit:
+    pass
+except BaseException:
+    __error = '***Run error***\n' + ''.join(__traceback.format_exception_only(*__sys.exc_info()[:2]))
+finally:
+    __sys.stdout = __old_stdout
+    __builtins.input = __real_input
+
+__expected = """{{ TEST.expected | e('py') }}"""
+__plain_out, __full_out = __plain.getvalue(), __full.getvalue()
+__candidates = [__plain_out, __full_out]
+if __testcode.strip():
+    # The built-in combinator prototype credited a test whose own output matched even when the
+    # answer printed extra lines at top level (those only reached the first test), so accept that too.
+    __candidates += [__plain_out[__answer_end[0]:], __full_out[__answer_end[1]:]]
+__ok, __shown = False, __plain_out
+for __candidate in __candidates:
+    if __match(__candidate, __expected):
+        __ok, __shown = True, __candidate
+        break
+print(__json.dumps({'fraction': 1.0 if __ok else 0.0, 'got': __shown + __error}))

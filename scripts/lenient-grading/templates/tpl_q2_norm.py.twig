@@ -1,0 +1,31 @@
+import sys as __sys
+import io as __io
+import re as __re
+import unicodedata as __unicodedata
+
+# 1. Chạy code sinh viên và bắt output stdout
+__old_stdout = __sys.stdout
+__sys.stdout = __buffer = __io.StringIO()
+
+{{ STUDENT_ANSWER }}
+
+__sys.stdout = __old_stdout
+_out = __buffer.getvalue()  # Lưu output của sinh viên vào _out
+__student_answer__ = """{{ STUDENT_ANSWER | e('py') }}"""
+
+
+# So khớp không phân biệt dấu tiếng Việt, hoa/thường, khoảng trắng và dấu câu.
+def __n(text):
+    text = __unicodedata.normalize('NFD', text.replace('đ', 'd').replace('Đ', 'D'))
+    text = ''.join(ch for ch in text if __unicodedata.category(ch) != 'Mn').lower()
+    return ' ' + ' '.join(__re.findall(r'-?\d+(?:\.\d+)?|[a-z]+', text)) + ' '
+
+
+SEPARATOR = "#<ab@17943918#@>#"
+
+{% for TEST in TESTCASES %}
+{{ TEST.testcode }}
+{% if not loop.last %}
+print(SEPARATOR)
+{% endif %}
+{% endfor %}
