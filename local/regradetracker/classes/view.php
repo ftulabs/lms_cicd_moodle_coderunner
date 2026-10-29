@@ -232,7 +232,7 @@ class view {
                 ['target' => '_blank', 'rel' => 'noopener']) .
                 ($row->attempt > 1 ? html_writer::span(' #' . $row->attempt, 'small text-muted') : ''));
             $student->attributes['class'] = 'rgt-student';
-            // MSSV: idnumber when set, otherwise the login (on ftds.online e.g. k63.0000000001@ftu.edu.vn).
+            // MSSV: idnumber when set, otherwise the login (on ftds.online e.g. k63.24xxxxxxxx@ftu.edu.vn).
             $mssv = s((string)$row->idnumber !== '' ? $row->idnumber : $row->username);
             $tr->cells = [$student, $mssv, quiz_rescale_grade($row->sumgrades, $quiz, true) . ' / ' . $quizmax];
 

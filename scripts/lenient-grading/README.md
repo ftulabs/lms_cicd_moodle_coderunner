@@ -15,6 +15,10 @@ spaces/punctuation, or printed `input()` prompts. These scripts make that the de
 - When testcode is non-empty, the test code's own output alone is also accepted (matches the old
   combinator behaviour where stray top-level prints only hit test 1).
 - Question parameter `{"discard_answer_output": true}` grades only the test code's output.
+- Question parameter `{"strict": true}` compares exactly (trailing whitespace ignored), for tasks where
+  case/spacing is the point (Final A/B/C C1 clean_shipments / clean_invoices / booking_revenue).
+  `apply_strict.php <tpl> <qids>` installs the template and sets it; `export_c1.php` exports stored
+  answers + raw fractions to check a change against the original grades.
 
 New questions: set CodeRunner type to `python3_ftds`.
 

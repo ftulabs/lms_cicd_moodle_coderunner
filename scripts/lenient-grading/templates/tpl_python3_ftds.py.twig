@@ -10,7 +10,8 @@ import unicodedata as __unicodedata
 # FTDS lenient python3 prototype (per-test TemplateGrader).
 # Output is compared ignoring Vietnamese diacritics, case, spacing and punctuation
 # (brackets still count); numbers compare by value. Output may include or omit
-# the input() prompt text - either way is accepted.
+# the input() prompt text - either way is accepted. Question parameter {"strict": true}
+# compares exactly instead, for tasks where case/spacing/punctuation is the point.
 
 
 class __Tee:
@@ -58,7 +59,15 @@ def __same(got, expected):
         return False
 
 
+def __lines(text):
+    return '\n'.join(line.rstrip() for line in text.rstrip().splitlines())
+
+
 def __match(got, expected):
+    if {{ QUESTION.parameters.strict | default(false) ? 'True' : 'False' }}:
+        # Question parameter: case/spacing/punctuation is part of the task, so compare exactly
+        # (trailing whitespace ignored, like CodeRunner's EqualityGrader).
+        return __lines(got) == __lines(expected)
     got_tokens, expected_tokens = __tokens(got), __tokens(expected)
     return len(got_tokens) == len(expected_tokens) and all(map(__same, got_tokens, expected_tokens))
 
