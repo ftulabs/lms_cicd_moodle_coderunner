@@ -43,3 +43,8 @@ Always back up `mdl_question_coderunner_options` + `mdl_question_answers`/tests 
 `local/regradetracker` — quiz "More" menu → Regrade tracker: students × questions grid showing
 Manual (hand-graded, who/when) / Reviewed (marked checked) / Pending, pending + per-question filters,
 CSV export. Install by copying to `moodle/local/` and running `admin/cli/upgrade.php`.
+
+Since 0.2.0 the plugin also observes `question_manually_graded` and sets
+`quiz_overview_regrades.newfraction` to the slot's current fraction. Without it the overview report
+keeps showing the regrade-time score ("old / new" total) after a TA hand-grades a regraded question,
+even though the real attempt total and gradebook are correct. The 0.2.0 upgrade step fixes existing rows.
