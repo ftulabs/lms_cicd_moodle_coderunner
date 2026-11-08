@@ -1,0 +1,58 @@
+import json, math, os, re, shutil, subprocess
+
+# Lenient SQL grader (per-test TemplateGrader), quiz 482 TIN313I final.
+# The result table is compared cell by cell: column widths and separator lines are ignored,
+# and numbers only need the same integer part (rounding was not specified in the task).
+
+student_answer = """{{ STUDENT_ANSWER | e('py') }}""".rstrip()
+if not student_answer.endswith(';'):
+    student_answer = student_answer + ';'
+
+try:
+    import sqlglot
+    student_answer = '\n'.join(sqlglot.transpile(student_answer, read="tsql", write="sqlite"))
+except Exception:
+    pass
+
+NUMBER = re.compile(r'-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$')
+
+
+def tokens(text):
+    rows = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or set(line) <= set('- '):
+            continue  # blank or header separator line (its width depends on the values)
+        rows.append(line.split())
+    return rows
+
+
+def same_cell(got, expected):
+    if got == expected:
+        return True
+    if NUMBER.match(got) and NUMBER.match(expected):
+        a, b = float(got), float(expected)
+        return math.trunc(a) == math.trunc(b) or round(a) == round(b)
+    return False
+
+
+def same_table(got, expected):
+    got_rows, expected_rows = tokens(got), tokens(expected)
+    return len(got_rows) == len(expected_rows) and all(
+        len(g) == len(e) and all(map(same_cell, g, e)) for g, e in zip(got_rows, expected_rows))
+
+
+db_files = [fname for fname in os.listdir() if fname.endswith('.db')]
+db_working = db_files[0][:-3]
+shutil.copyfile(db_files[0], db_working)
+commands = '\n'.join(['.mode column', '.headers on', """{{ TEST.extra | e('py') }}""",
+                      student_answer, """{{ TEST.testcode | e('py') }}"""])
+try:
+    got = subprocess.run(['sqlite3', db_working], input=commands, capture_output=True,
+                         universal_newlines=True, timeout=20)
+    output = got.stdout + ('\n' + got.stderr if got.stderr.strip() else '')
+except Exception as e:
+    output = 'sqlite3 error: ' + str(e)
+
+expected = """{{ TEST.expected | e('py') }}"""
+print(json.dumps({'fraction': 1.0 if same_table(output, expected) else 0.0, 'got': output}))

@@ -48,3 +48,15 @@ Since 0.2.0 the plugin also observes `question_manually_graded` and sets
 `quiz_overview_regrades.newfraction` to the slot's current fraction. Without it the overview report
 keeps showing the regrade-time score ("old / new" total) after a TA hand-grades a regraded question,
 even though the real attempt total and gradebook are correct. The 0.2.0 upgrade step fixes existing rows.
+
+## SQL (TIN313) lenient grading
+
+`templates/tpl_sql_lenient.py.twig` — per-test TemplateGrader for `sql_AdventureWorksLT2019` questions:
+result tables compared cell by cell (column widths and `----` lines ignored), numbers only need the
+same integer part. Applied to the TIN313I GD1.1 final (quiz 482, 53 questions) with
+`apply_sql_lenient.php <tpl> 482`; regrade raised 11 students, lowered none.
+
+## Manual mark box (plugin 0.3.0)
+
+Output hook on `mod-quiz-comment` / `mod-quiz-report`: pre-filled marks are shown rounded to 2 decimals;
+an untouched box submits its original value, a typed mark is rounded to 2 decimals.
