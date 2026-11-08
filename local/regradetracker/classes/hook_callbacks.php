@@ -90,5 +90,54 @@ JS;
         if (in_array($PAGE->pagetype, self::PAGETYPES, true)) {
             $hook->add_html('<script>' . self::SCRIPT . '</script>');
         }
+        if ($PAGE->pagetype === 'mod-quiz-report' && $PAGE->cm && $PAGE->cm->modname === 'quiz'
+                && optional_param('mode', 'overview', PARAM_ALPHA) === 'overview') {
+            $hook->add_html(self::regrade_source_script((int)$PAGE->cm->instance));
+        }
     }
+
+    /**
+     * Script that turns the overview report's "Done" into Done (auto / manual / auto + manual).
+     *
+     * @param int $quizid
+     * @return string
+     */
+    protected static function regrade_source_script(int $quizid): string {
+        $sources = regrade_source::for_quiz($quizid);
+        if (!$sources) {
+            return '';
+        }
+        $c = 'local_regradetracker';
+        $labels = [];
+        foreach ([regrade_source::AUTO, regrade_source::MANUAL, regrade_source::BOTH] as $key) {
+            $labels[$key] = ['text' => get_string('regradesource_' . $key, $c),
+                'title' => get_string('regradesource_' . $key . '_help', $c)];
+        }
+        $data = json_encode(['sources' => $sources, 'labels' => $labels], JSON_HEX_TAG | JSON_HEX_AMP);
+        return '<script>' . str_replace('__DATA__', $data, self::REGRADE_SOURCE_SCRIPT) . '</script>';
+    }
+
+    /** Relabels the Regrade column cells; __DATA__ is replaced with the attempt sources. */
+    const REGRADE_SOURCE_SCRIPT = <<<'JS'
+(function() {
+    var data = __DATA__;
+    var link = document.querySelector('th [data-sortby="regraded"]');
+    var th = link && link.closest('th');
+    if (!th) {
+        return;
+    }
+    var table = th.closest('table');
+    table.querySelectorAll('tbody tr').forEach(function(row) {
+        var review = row.querySelector('a[href*="review.php?attempt="]');
+        var match = review && review.getAttribute('href').match(/attempt=(\d+)/);
+        var source = match && data.sources[match[1]];
+        var cell = row.cells[th.cellIndex];
+        if (!source || !cell || cell.textContent.trim() === '') {
+            return;
+        }
+        cell.textContent = data.labels[source].text;
+        cell.title = data.labels[source].title;
+    });
+})();
+JS;
 }

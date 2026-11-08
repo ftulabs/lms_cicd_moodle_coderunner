@@ -66,3 +66,9 @@ an untouched box submits its original value, a typed mark is rounded to 2 decima
 A hand-graded mark change creates a `quiz_overview_regrades` row (old = mark before the first manual
 grade), so the overview report crosses out the old mark and shows "Done". The 0.4.0 upgrade backfilled
 rows for manual grades since 2026-08-01. The mark box also calculates formulas like `(2/3)*0.5`.
+
+## Regrade source in the overview report (plugin 0.5.0)
+
+The Regrade column shows Done (auto) / Done (manual) / Done (auto + manual), read from the step history
+(`classes/regrade_source.php`): manual = slot has a mangr step; auto = the row's old mark differs from the
+mark just before the first manual grade, or there is no manual grade. Hover shows the meaning.
