@@ -12,6 +12,7 @@
  * Moodle pre-fills the manual mark box with the raw current mark (e.g. 0.1666667 for 1/3 of 0.5).
  * The box now shows it rounded to 2 decimals. An untouched box submits its original value, so saving
  * a comment never changes a grade by itself; a typed mark is rounded to 2 decimals before saving.
+ * A typed formula such as (2/3)*0.5 is calculated (digits, + - * / ( ) only) when the box loses focus.
  *
  * @package    local_regradetracker
  * @copyright  2026 FTU Labs
@@ -38,6 +39,25 @@ class hook_callbacks {
         var n = parseFloat(String(value).replace(',', '.'));
         return isNaN(n) ? null : String(Math.round((n + Number.EPSILON) * 100) / 100);
     }
+    function calculate(box) {
+        var text = box.value.replace(/,/g, '.').trim();
+        if (!/[-+*\/()]/.test(text.replace(/^-/, '')) || !/^[\d.\s+\-*\/()]+$/.test(text)) {
+            return;
+        }
+        try {
+            var result = Function('"use strict"; return (' + text + ');')();
+            if (typeof result === 'number' && isFinite(result)) {
+                box.value = round2(result);
+            }
+        } catch (err) {
+            // Leave the text as typed; Moodle reports the invalid mark.
+        }
+    }
+    document.addEventListener('change', function(e) {
+        if (e.target.matches && e.target.matches(SELECTOR)) {
+            calculate(e.target);
+        }
+    }, true);
     document.querySelectorAll(SELECTOR).forEach(function(box) {
         var shown = round2(box.value);
         if (box.value !== '' && shown !== null && shown !== box.value) {
@@ -48,6 +68,7 @@ class hook_callbacks {
     });
     document.addEventListener('submit', function(e) {
         e.target.querySelectorAll(SELECTOR).forEach(function(box) {
+            calculate(box);
             var orig = box.getAttribute('data-rgt-orig');
             if (orig !== null && box.value === box.getAttribute('data-rgt-shown')) {
                 box.value = orig;

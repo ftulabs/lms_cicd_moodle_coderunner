@@ -26,5 +26,10 @@ function xmldb_local_regradetracker_upgrade($oldversion) {
         \local_regradetracker\observer::sync_regrade_rows();
         upgrade_plugin_savepoint(true, 2026110500, 'local', 'regradetracker');
     }
+    if ($oldversion < 2026110801) {
+        // Show this term's earlier hand-graded changes as crossed-out old mark + "Done".
+        \local_regradetracker\observer::record_manual_changes_since(make_timestamp(2026, 8, 1));
+        upgrade_plugin_savepoint(true, 2026110801, 'local', 'regradetracker');
+    }
     return true;
 }

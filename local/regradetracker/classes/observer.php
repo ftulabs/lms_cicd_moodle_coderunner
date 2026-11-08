@@ -13,6 +13,9 @@
  * for every regraded slot. Moodle never updates that value when a grader changes the mark
  * by hand afterwards, so the report keeps showing the regrade-time score.
  *
+ * A hand-graded change is also recorded as a regrade row (old = the mark before the first manual
+ * grade), so the overview report crosses out the old mark and shows "Done", like a regrade.
+ *
  * @package    local_regradetracker
  * @copyright  2026 FTU Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -34,8 +37,69 @@ class observer {
         global $DB;
         $usageid = $DB->get_field('quiz_attempts', 'uniqueid', ['id' => $event->other['attemptid']]);
         if ($usageid) {
+            self::record_manual_change((int)$usageid, (int)$event->other['slot']);
             self::sync_regrade_rows((int)$usageid, (int)$event->other['slot']);
         }
+    }
+
+    /**
+     * Add a regrade row for a hand-graded slot that has none, if the mark actually changed.
+     *
+     * @param int $usageid
+     * @param int $slot
+     * @return bool whether a row was added
+     */
+    public static function record_manual_change(int $usageid, int $slot): bool {
+        global $DB;
+        if ($DB->record_exists('quiz_overview_regrades', ['questionusageid' => $usageid, 'slot' => $slot])) {
+            return false;
+        }
+        $steps = array_values($DB->get_records_sql(
+            "SELECT s.id, s.state, s.fraction
+               FROM {question_attempt_steps} s
+               JOIN {question_attempts} qa ON qa.id = s.questionattemptid
+              WHERE qa.questionusageid = ? AND qa.slot = ?
+           ORDER BY s.sequencenumber", [$usageid, $slot]));
+        $firstmanual = null;
+        foreach ($steps as $i => $step) {
+            if (strpos($step->state, 'mangr') === 0) {
+                $firstmanual = $i;
+                break;
+            }
+        }
+        if ($firstmanual === null || $firstmanual === 0) {
+            return false;
+        }
+        $old = $steps[$firstmanual - 1]->fraction;
+        $new = end($steps)->fraction;
+        if ($old === null || $new === null || abs((float)$old - (float)$new) < 1e-7) {
+            return false;  // First grading of an ungraded answer, or no change: not a regrade.
+        }
+        $DB->insert_record('quiz_overview_regrades', (object)['questionusageid' => $usageid, 'slot' => $slot,
+            'oldfraction' => $old, 'newfraction' => $new, 'regraded' => 1, 'timemodified' => time()]);
+        return true;
+    }
+
+    /**
+     * Backfill regrade rows for manual grades made since a time.
+     *
+     * @param int $since unix time
+     * @return int rows added
+     */
+    public static function record_manual_changes_since(int $since): int {
+        global $DB;
+        $rs = $DB->get_recordset_sql(
+            "SELECT DISTINCT qa.questionusageid, qa.slot
+               FROM {question_attempt_steps} s
+               JOIN {question_attempts} qa ON qa.id = s.questionattemptid
+               JOIN {quiz_attempts} qza ON qza.uniqueid = qa.questionusageid
+              WHERE s.state LIKE 'mangr%' AND s.timecreated >= ?", [$since]);
+        $added = 0;
+        foreach ($rs as $r) {
+            $added += self::record_manual_change((int)$r->questionusageid, (int)$r->slot) ? 1 : 0;
+        }
+        $rs->close();
+        return $added;
     }
 
     /**

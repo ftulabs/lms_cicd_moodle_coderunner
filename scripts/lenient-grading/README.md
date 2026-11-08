@@ -60,3 +60,9 @@ same integer part. Applied to the TIN313I GD1.1 final (quiz 482, 53 questions) w
 
 Output hook on `mod-quiz-comment` / `mod-quiz-report`: pre-filled marks are shown rounded to 2 decimals;
 an untouched box submits its original value, a typed mark is rounded to 2 decimals.
+
+## Manual grading shown as a regrade (plugin 0.4.0)
+
+A hand-graded mark change creates a `quiz_overview_regrades` row (old = mark before the first manual
+grade), so the overview report crosses out the old mark and shows "Done". The 0.4.0 upgrade backfilled
+rows for manual grades since 2026-08-01. The mark box also calculates formulas like `(2/3)*0.5`.
