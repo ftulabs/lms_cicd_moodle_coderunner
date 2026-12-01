@@ -112,7 +112,7 @@ class exam_rules {
         return $n;
     }
 
-    private static function enable_seb(int $quizid, int $cmid, string $quitpassword): void {
+    public static function enable_seb(int $quizid, int $cmid, string $quitpassword): void {
         $settings = (object)[
             'quizid' => $quizid, 'cmid' => $cmid, 'templateid' => 0,
             'requiresafeexambrowser' => \quizaccess_seb\settings_provider::USE_SEB_CONFIG_MANUALLY,

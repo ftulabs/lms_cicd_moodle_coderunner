@@ -17,3 +17,5 @@ $string['rendererpath'] = 'Renderer script';
 $string['rendererpath_desc'] = 'Path of render.py (python3 with python-docx and openpyxl), outside the web root.';
 $string['rcloneconf'] = 'rclone config';
 $string['rcloneconf_desc'] = 'rclone config holding the remote "archive" rooted at the exam archive Drive folder. Must be owned by the web server user and not web-readable.';
+$string['fullaccessemails'] = 'Assistant full-access accounts';
+$string['fullaccessemails_desc'] = 'Comma-separated emails of SITE ADMINS whose teacher-assistant calls are not limited to their own courses: any web-service function, any course, site level (courseid 0). Writes still need confirmation in the chat. Everyone else stays course-scoped.';
