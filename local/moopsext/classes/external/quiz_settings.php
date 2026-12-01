@@ -38,6 +38,7 @@ class quiz_settings extends external_api {
             'navmethod' => new external_value(PARAM_ALPHA, 'Navigation: "" keep, free, sequential', VALUE_DEFAULT, ''),
             'visible' => new external_value(PARAM_INT, 'Show to students; -1 keep, 0 hide, 1 show', VALUE_DEFAULT, -1),
             'dryrun' => new external_value(PARAM_BOOL, '1 = preview, 0 = apply', VALUE_DEFAULT, true),
+            'browserexam' => new external_value(PARAM_INT, 'Browser exam (no install; monitored fullscreen; coding Check runs in the student browser, hidden tests graded at submit); -1 keep, 0 off, 1 on (turns SEB off)', VALUE_DEFAULT, -1),
         ]);
     }
 
@@ -54,10 +55,10 @@ class quiz_settings extends external_api {
 
     public static function execute($requesteremail, $quizid = 0, $cmid = 0, $password = self::KEEP, $attempts = -1,
                                    $seb = -1, $quitpassword = self::KEEP, $shuffle = -1, $navmethod = '',
-                                   $visible = -1, $dryrun = true): array {
+                                   $visible = -1, $dryrun = true, $browserexam = -1): array {
         global $DB;
         $p = self::validate_parameters(self::execute_parameters(), compact('requesteremail', 'quizid', 'cmid',
-            'password', 'attempts', 'seb', 'quitpassword', 'shuffle', 'navmethod', 'visible', 'dryrun'));
+            'password', 'attempts', 'seb', 'quitpassword', 'shuffle', 'navmethod', 'visible', 'dryrun', 'browserexam'));
         if ($p['cmid']) {
             $cm = get_coursemodule_from_id('quiz', $p['cmid']);
         } else if ($p['quizid']) {
@@ -71,13 +72,16 @@ class quiz_settings extends external_api {
         }
         [, $course] = ws::teacher_course($p['requesteremail'], (int)$cm->course);
         $quiz = $DB->get_record('quiz', ['id' => $cm->instance], '*', MUST_EXIST);
-        foreach (['attempts', 'seb', 'shuffle', 'visible'] as $k) {
+        foreach (['attempts', 'seb', 'shuffle', 'visible', 'browserexam'] as $k) {
             if ($p[$k] < -1 || ($k !== 'attempts' && $p[$k] > 1)) {
                 throw requester::error("{$k}: use -1 (keep)" . ($k === 'attempts' ? ', 0 (unlimited) or a number.' : ', 0 or 1.'));
             }
         }
         if ($p['attempts'] > 100) {
             throw requester::error('attempts over 100 looks wrong. Nothing was changed.');
+        }
+        if ($p['seb'] === 1 && $p['browserexam'] === 1) {
+            throw requester::error('Choose either Safe Exam Browser or the browser exam, not both.');
         }
         if ($p['navmethod'] !== '' && !in_array($p['navmethod'], ['free', 'sequential'], true)) {
             throw requester::error('navmethod must be free or sequential.');
@@ -88,6 +92,7 @@ class quiz_settings extends external_api {
 
         $sebrec = $DB->get_record('quizaccess_seb_quizsettings', ['quizid' => $quiz->id]);
         $sebon = $sebrec && (int)$sebrec->requiresafeexambrowser > 0;
+        $browseron = exam_rules::browser_exam_on((int)$quiz->id);
         $shuffled = (bool)$DB->get_field_sql('SELECT MAX(shufflequestions) FROM {quiz_sections} WHERE quizid = ?', [$quiz->id]);
         $changes = [];
         $quizupd = [];
@@ -113,6 +118,13 @@ class quiz_settings extends external_api {
             $changes[] = 'Safe Exam Browser: on -> off';
         } else if ($p['seb'] === -1 && $newquit !== '' && $sebon) {
             $changes[] = "SEB quit password -> '{$newquit}'";
+        }
+        if ($p['browserexam'] !== -1 && (bool)$p['browserexam'] !== $browseron) {
+            $changes[] = 'browser exam: ' . ($browseron ? 'on' : 'off') . ' -> ' . ($p['browserexam'] ? 'on' : 'off')
+                . ($p['browserexam'] ? ' (all questions on one page' . ($sebon ? '; Safe Exam Browser turned off' : '') . ')' : '');
+        }
+        if ($p['seb'] === 1 && $browseron && $p['browserexam'] === -1) {
+            $changes[] = 'browser exam: on -> off (replaced by Safe Exam Browser)';
         }
         if ($p['shuffle'] !== -1 && (bool)$p['shuffle'] !== $shuffled) {
             $changes[] = 'shuffle questions: ' . ($shuffled ? 'on' : 'off') . ' -> ' . ($p['shuffle'] ? 'on' : 'off');
@@ -142,6 +154,12 @@ class quiz_settings extends external_api {
             $rec = \quizaccess_seb\seb_quiz_settings::get_record(['quizid' => $quiz->id]);
             $rec->set('requiresafeexambrowser', \quizaccess_seb\settings_provider::USE_SEB_NO);
             $rec->save();
+        }
+        if ($p['browserexam'] === 1) {
+            exam_rules::set_browser_exam((int)$quiz->id, true);
+            exam_rules::disable_seb((int)$quiz->id);
+        } else if ($p['browserexam'] === 0 || ($p['seb'] === 1 && $browseron)) {
+            exam_rules::set_browser_exam((int)$quiz->id, false);
         }
         if ($p['shuffle'] !== -1) {
             $DB->set_field('quiz_sections', 'shufflequestions', $p['shuffle'], ['quizid' => $quiz->id]);

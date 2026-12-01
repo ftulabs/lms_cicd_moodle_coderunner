@@ -135,7 +135,7 @@ $functions = [
     'local_moopsext_build_exam' => [
         'classname'   => \local_moopsext\external\build_exam::class,
         'methodname'  => 'execute',
-        'description' => 'Preview or create an exam drawn from the question bank with all FTDS exam rules (1 attempt, SEB, shuffle, 10 free coding checks).',
+        'description' => 'Preview or create an exam drawn from the question bank with all FTDS exam rules (1 attempt, shuffle, password). Default lockdown is the browser exam: no install, fullscreen and departures monitored live, coding Check runs the example tests in the student browser and hidden tests are graded once on the server at submit. Pass seb=1 only if the teacher explicitly asks for Safe Exam Browser.',
         'type'        => 'write',
         'capabilities'=> 'local/moopsext:createfromtemplate',
         'ajax'        => false,
@@ -249,7 +249,7 @@ $functions = [
     'local_moopsext_quiz_settings' => [
         'classname'   => \local_moopsext\external\quiz_settings::class,
         'methodname'  => 'execute',
-        'description' => 'Preview or change password, attempts, SEB, shuffle, navigation and visibility of a quiz the teacher teaches.',
+        'description' => 'Preview or change password, attempts, browser exam (default lockdown, no install), SEB, shuffle, navigation and visibility of a quiz the teacher teaches.',
         'type'        => 'write',
         'capabilities'=> 'local/moopsext:createfromtemplate',
         'ajax'        => false,
