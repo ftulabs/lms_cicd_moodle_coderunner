@@ -207,7 +207,8 @@
 
 .local-ftdsassistant-drawer .lfa-status {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: stretch;
     font-size: .78rem;
     color: #6a737b;
     margin: .3rem .25rem 0;
@@ -431,4 +432,56 @@
     height: 2.4rem;
     padding: 0;
     margin-right: .25rem;
+}
+
+.local-ftdsassistant-drawer .lfa-status-line {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.local-ftdsassistant-drawer .lfa-status-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.local-ftdsassistant-drawer .lfa-clock {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.local-ftdsassistant-drawer .lfa-progress {
+    position: relative;
+    height: 3px;
+    margin-top: .35rem;
+    overflow: hidden;
+    border-radius: 2px;
+    background: #e3e7eb;
+}
+
+.local-ftdsassistant-drawer .lfa-progress span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35%;
+    height: 100%;
+    border-radius: 2px;
+    background: #0f6cbf;
+    animation: lfa-progress 1.4s ease-in-out infinite;
+}
+
+@keyframes lfa-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(290%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .local-ftdsassistant-drawer .lfa-progress span {
+        animation: none;
+        width: 100%;
+        opacity: .5;
+    }
 }

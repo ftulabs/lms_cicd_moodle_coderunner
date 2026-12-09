@@ -25,17 +25,15 @@ function xmldb_local_ftdsassistant_upgrade($oldversion): bool {
     $dbman = $DB->get_manager();
 
     if ($oldversion < 2026120300) {
-        // Attachments, and the full FTU Assistant (every tool) instead of the course-only preset.
+        // Attachments.
         $table = new xmldb_table('local_ftdsassistant_turn');
         $field = new xmldb_field('files', XMLDB_TYPE_TEXT, null, null, null, null, null, 'errormsg');
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
         }
-        if (get_config('local_ftdsassistant', 'model') === 'moodle-course-assistant') {
-            set_config('model', 'ftu-all-tools', 'local_ftdsassistant');
-        }
         if (get_config('local_ftdsassistant', 'toolids') === 'moodle_course_creator') {
-            set_config('toolids', 'edusoft_assistant', 'local_ftdsassistant');
+            // Tools now come from the model itself.
+            set_config('toolids', '', 'local_ftdsassistant');
         }
         upgrade_plugin_savepoint(true, 2026120300, 'local', 'ftdsassistant');
     }

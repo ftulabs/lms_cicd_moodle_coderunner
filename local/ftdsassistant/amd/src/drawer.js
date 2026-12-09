@@ -247,9 +247,18 @@ function($, Ajax, DrawerModule, PubSubModule, DrawerEventsModule) {
         dots.appendChild(el('span'));
         dots.appendChild(el('span'));
         dots.appendChild(el('span'));
-        var statusText = el('span');
-        status.appendChild(dots);
-        status.appendChild(statusText);
+        var statusText = el('span', 'lfa-status-text');
+        var clock = el('span', 'lfa-clock');
+        var bar = el('div', 'lfa-progress');
+        bar.setAttribute('role', 'progressbar');
+        bar.setAttribute('aria-label', S.thinking);
+        bar.appendChild(el('span'));
+        var line = el('div', 'lfa-status-line');
+        line.appendChild(dots);
+        line.appendChild(statusText);
+        line.appendChild(clock);
+        status.appendChild(line);
+        status.appendChild(bar);
         var error = el('div', 'lfa-error hidden');
         error.setAttribute('role', 'alert');
         asst.appendChild(bubble);
@@ -257,8 +266,8 @@ function($, Ajax, DrawerModule, PubSubModule, DrawerEventsModule) {
         asst.appendChild(error);
         els.messages.appendChild(asst);
 
-        turns[t.id] = {bubble: bubble, status: status, statusText: statusText, error: error, wrap: asst,
-            confirm: null, html: null};
+        turns[t.id] = {bubble: bubble, status: status, statusText: statusText, clock: clock, error: error, wrap: asst,
+            confirm: null, html: null, since: Date.now() - (t.elapsed || 0) * 1000};
         updateTurn(t);
     };
 
@@ -323,6 +332,10 @@ function($, Ajax, DrawerModule, PubSubModule, DrawerEventsModule) {
         var active = ACTIVE.indexOf(t.status) !== -1;
         nodes.status.classList.toggle('hidden', !active || t.hasconfirm);
         nodes.statusText.textContent = t.statustext || S.thinking;
+        if (typeof t.elapsed === 'number') {
+            nodes.since = Date.now() - t.elapsed * 1000;
+        }
+        tickClock(nodes);
         nodes.error.textContent = t.status === 'error' ? t.error : '';
         nodes.error.classList.toggle('hidden', t.status !== 'error');
         if (t.hasconfirm) {
@@ -333,6 +346,22 @@ function($, Ajax, DrawerModule, PubSubModule, DrawerEventsModule) {
             nodes.confirm = null;
         }
     };
+
+    /**
+     * Elapsed time next to the progress line, m:ss.
+     *
+     * @param {Object} nodes
+     */
+    var tickClock = function(nodes) {
+        var s = Math.max(0, Math.floor((Date.now() - nodes.since) / 1000));
+        nodes.clock.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+    };
+
+    setInterval(function() {
+        if (activeTurn && turns[activeTurn]) {
+            tickClock(turns[activeTurn]);
+        }
+    }, 1000);
 
     var stopPolling = function() {
         if (pollTimer) {
