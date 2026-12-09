@@ -10,6 +10,8 @@ if ($hassiteconfig) {
         get_string('approvername_desc', 'local_moopsext'), ''));
     $settings->add(new admin_setting_configtext('local_moopsext/rendererpath', get_string('rendererpath', 'local_moopsext'),
         get_string('rendererpath_desc', 'local_moopsext'), '/opt/moopsext/render.py'));
+    $settings->add(new admin_setting_configtext('local_moopsext/fullaccessemails', get_string('fullaccessemails', 'local_moopsext'),
+        get_string('fullaccessemails_desc', 'local_moopsext'), '', PARAM_RAW_TRIMMED));
     $settings->add(new admin_setting_configtext('local_moopsext/rcloneconf', get_string('rcloneconf', 'local_moopsext'),
         get_string('rcloneconf_desc', 'local_moopsext'), '/etc/moopsext/rclone.conf'));
     $ADMIN->add('localplugins', $settings);
